@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#132E36">
+  <meta name="description" content="Snake & Ladder Party — ular tangga modern 2-4 pemain, multi-bidak, mode Simple dan Challenge, lokal, bot, dan private room.">
+  <title>Snake & Ladder Party</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-button" id="homeButton" type="button" aria-label="Kembali ke menu utama">‹</button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🐍</span>
+        <div>
+          <strong>Snake & Ladder</strong>
+          <span>PARTY</span>
+        </div>
+      </div>
+      <button class="icon-button" id="settingsButton" type="button" aria-label="Pengaturan">⚙</button>
+    </header>
+
+    <main>
+      <section class="view is-active" id="view-home" aria-labelledby="homeTitle">
+        <div class="hero-card">
+          <p class="eyebrow">Guest · Main tanpa daftar akun</p>
+          <h1 id="homeTitle">SNAKE & LADDER<br><span>PARTY</span></h1>
+          <p class="hero-copy">Ular tangga klasik dengan pilihan bidak. Naik tangga, hindari ular, dan finishkan semua bidakmu.</p>
+          <div class="hero-board" aria-hidden="true">
+            <span>100</span><span>92</span><span>79</span><span>60</span><span>41</span><span>22</span><span>1</span>
+          </div>
+        </div>
+
+        <div class="menu-grid">
+          <button class="menu-card primary" type="button" data-play-type="bot">
+            <span class="menu-icon">🤖</span>
+            <strong>Play vs Bot</strong>
+            <small>1 manusia melawan 1-3 bot</small>
+          </button>
+          <button class="menu-card" type="button" data-play-type="local">
+            <span class="menu-icon">👥</span>
+            <strong>Local Multiplayer</strong>
+            <small>2-4 orang, satu perangkat</small>
+          </button>
+          <button class="menu-card" type="button" data-play-type="private">
+            <span class="menu-icon">🔐</span>
+            <strong>Private Room</strong>
+            <small id="privateRoomHint">Buat room dan undang teman</small>
+          </button>
+          <button class="menu-card" type="button" id="joinRoomButton">
+            <span class="menu-icon">🎟️</span>
+            <strong>Join Room</strong>
+            <small>Masuk dengan kode undangan</small>
+          </button>
+          <button class="menu-card muted" type="button" id="quickMatchButton">
+            <span class="menu-icon">⚡</span>
+            <strong>Quick Match</strong>
+            <small>Setelah MVP stabil</small>
+          </button>
+          <button class="menu-card" type="button" id="howToButton">
+            <span class="menu-icon">📖</span>
+            <strong>Cara Bermain</strong>
+            <small>Aturan Simple & Challenge</small>
+          </button>
+        </div>
+        <p class="status-note" id="onlineStatus">Mode lokal dan bot siap dimainkan. Private room aktif saat server online tersedia.</p>
+      </section>
+
+      <section class="view" id="view-setup" aria-labelledby="setupTitle">
+        <div class="panel">
+          <div class="panel-head">
+            <button class="text-button" type="button" data-back-home>‹ Kembali</button>
+            <h2 id="setupTitle">Game Setup</h2>
+            <span class="badge" id="setupTypeBadge">Local</span>
+          </div>
+
+          <label class="field-label">Mode permainan</label>
+          <div class="segmented" role="group" aria-label="Mode permainan">
+            <button type="button" data-mode="simple">Simple</button>
+            <button type="button" data-mode="challenge">Challenge</button>
+          </div>
+          <p class="rule-note" id="modeRuleNote"></p>
+
+          <label class="field-label" id="playerCountLabel">Jumlah pemain</label>
+          <div class="segmented compact" role="group" aria-label="Jumlah pemain">
+            <button type="button" data-player-count="2">2</button>
+            <button type="button" data-player-count="3">3</button>
+            <button type="button" data-player-count="4">4</button>
+          </div>
+
+          <label class="field-label">Bidak per pemain</label>
+          <div class="segmented compact" role="group" aria-label="Bidak per pemain">
+            <button type="button" data-pawn-count="1">1</button>
+            <button type="button" data-pawn-count="2">2</button>
+            <button type="button" data-pawn-count="3">3</button>
+            <button type="button" data-pawn-count="4">4</button>
+          </div>
+
+          <div class="setup-summary">
+            <span>Total bidak: <strong id="totalPawns">8</strong></span>
+            <span>Papan: <strong>10 × 10</strong></span>
+            <span>Dadu: <strong>1</strong></span>
+          </div>
+
+          <div id="nameFields" class="name-fields"></div>
+
+          <button class="cta" id="startSetupButton" type="button">START GAME</button>
+          <p class="status-note" id="setupNote"></p>
+        </div>
+      </section>
+
+      <section class="view" id="view-join" aria-labelledby="joinTitle">
+        <div class="panel narrow">
+          <div class="panel-head">
+            <button class="text-button" type="button" data-back-home>‹ Kembali</button>
+            <h2 id="joinTitle">Join Room</h2>
+            <span class="badge">Online</span>
+          </div>
+          <label class="field-label" for="joinName">Nama kamu</label>
+          <input id="joinName" class="text-input" maxlength="24" autocomplete="nickname" placeholder="Nama pemain">
+          <label class="field-label" for="joinCode">Kode room</label>
+          <input id="joinCode" class="text-input code-input" maxlength="6" autocomplete="one-time-code" placeholder="ABC123">
+          <button class="cta" id="joinSubmitButton" type="button">MASUK ROOM</button>
+          <p class="status-note" id="joinNote"></p>
+        </div>
+      </section>
+
+      <section class="view" id="view-lobby" aria-labelledby="lobbyTitle">
+        <div class="panel">
+          <div class="panel-head">
+            <button class="text-button" id="leaveLobbyButton" type="button">‹ Keluar</button>
+            <h2 id="lobbyTitle">Private Room</h2>
+            <span class="badge" id="lobbyConfigBadge">Simple · 2 bidak</span>
+          </div>
+          <div class="room-code-card">
+            <span>Kode room</span>
+            <strong id="roomCodeText">------</strong>
+            <div class="inline-actions">
+              <button class="small-button" id="copyRoomButton" type="button">Copy kode</button>
+              <button class="small-button" id="shareRoomButton" type="button">Bagikan undangan</button>
+            </div>
+          </div>
+          <div id="lobbyPlayers" class="lobby-players"></div>
+          <div class="lobby-actions">
+            <button class="secondary-cta" id="readyButton" type="button">Ready</button>
+            <button class="cta" id="startOnlineButton" type="button">START</button>
+          </div>
+          <p class="status-note" id="lobbyNote">Host bisa memulai saat jumlah pemain sesuai dan semua Ready.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-game" aria-labelledby="gameTitle">
+        <div class="game-layout">
+          <div class="board-column">
+            <div class="game-head">
+              <div>
+                <p class="eyebrow" id="gameModeLabel">Simple Mode</p>
+                <h2 id="gameTitle">Papan 10 × 10</h2>
+              </div>
+              <button class="small-button danger" id="leaveGameButton" type="button">Keluar</button>
+            </div>
+            <div class="board-wrap" id="boardWrap">
+              <svg id="boardSvg" viewBox="0 0 1000 1000" role="img" aria-label="Papan ular tangga 10 kali 10"></svg>
+            </div>
+            <div class="base-tray" id="baseTray" aria-label="Bidak di base"></div>
+          </div>
+
+          <aside class="side-panel">
+            <div id="playerCards" class="player-cards"></div>
+            <div class="turn-card">
+              <div class="turn-row">
+                <div>
+                  <span class="turn-label">Giliran</span>
+                  <strong id="turnText">-</strong>
+                </div>
+                <div class="dice" id="diceBox" aria-label="Dadu"></div>
+              </div>
+              <p class="message" id="gameMessage">Siap bermain.</p>
+              <div id="pawnChoices" class="pawn-choices"></div>
+              <button class="cta" id="rollButton" type="button">ROLL DICE</button>
+              <p class="status-note" id="gameNote"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-result" aria-labelledby="resultTitle">
+        <div class="panel result-panel">
+          <div class="trophy" aria-hidden="true">🏆</div>
+          <p class="eyebrow">Pertandingan selesai</p>
+          <h2 id="resultTitle">Pemenang</h2>
+          <p class="result-summary" id="resultSummary"></p>
+          <div id="resultProgress" class="result-progress"></div>
+          <div class="result-actions">
+            <button class="cta" id="rematchButton" type="button">Rematch</button>
+            <button class="secondary-cta" id="resultSetupButton" type="button">Ubah Setup</button>
+            <button class="secondary-cta" id="resultHomeButton" type="button">Main Menu</button>
+          </div>
+          <p class="status-note" id="resultNote"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="icon-button" type="button" data-close-modal="settingsModal" aria-label="Tutup pengaturan">×</button>
+      </div>
+      <label class="toggle-row"><span>Musik</span><input type="checkbox" id="musicToggle"></label>
+      <label class="toggle-row"><span>SFX</span><input type="checkbox" id="sfxToggle"></label>
+      <label class="toggle-row"><span>Getaran</span><input type="checkbox" id="vibrationToggle"></label>
+      <label class="toggle-row"><span>Reduced motion</span><input type="checkbox" id="reducedMotionToggle"></label>
+      <label class="field-label" for="animationSpeed">Kecepatan animasi</label>
+      <select id="animationSpeed" class="text-input">
+        <option value="0.7">Cepat</option>
+        <option value="1">Normal</option>
+        <option value="1.45">Santai</option>
+      </select>
+      <button class="secondary-cta" id="settingsRulesButton" type="button">Lihat aturan permainan</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rulesModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="modal-head">
+        <h2 id="rulesTitle">Cara Bermain</h2>
+        <button class="icon-button" type="button" data-close-modal="rulesModal" aria-label="Tutup aturan">×</button>
+      </div>
+      <div class="rules-copy">
+        <h3>Simple</h3>
+        <p>Semua angka dadu bisa mengeluarkan bidak dari base ke kotak sesuai angka. Tidak ada giliran tambahan.</p>
+        <h3>Challenge</h3>
+        <p>Keluar base wajib angka 6 dan masuk ke kotak 1. Angka 6 juga memberi giliran tambahan; kamu boleh memilih mengeluarkan bidak atau menggerakkan bidak aktif sejauh 6.</p>
+        <h3>Aturan bersama</h3>
+        <ul>
+          <li>Setiap pemain punya 1-4 bidak; jumlahnya sama untuk semua pemain.</li>
+          <li>Setelah roll, pilih tepat satu bidak valid.</li>
+          <li>Finish harus angka tepat. Bidak yang sudah finish tidak bisa digerakkan lagi.</li>
+          <li>Ular dan tangga hanya aktif jika bidak mendarat tepat di titik awalnya.</li>
+          <li>Beberapa bidak boleh berada di kotak yang sama; tidak ada menendang lawan.</li>
+          <li>Pemenang adalah pemain pertama yang semua bidaknya mencapai kotak 100.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
