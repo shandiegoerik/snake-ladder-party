@@ -189,7 +189,6 @@ function buildBoard() {
     }
   }
   svg.appendChild(cells);
-  svg.appendChild(svgEl('g', { id: 'benefitLayer' }));
 
   const ladderLayer = svgEl('g', { id: 'ladderLayer' });
   for (const [fromText, to] of Object.entries(E.DEFAULT_BOARD.ladders)) {
@@ -250,6 +249,7 @@ function buildBoard() {
     snakeLayer.appendChild(svgEl('path', { d: `M ${head.x} ${head.y + 16} l 0 14 M ${head.x} ${head.y + 30} l -7 8 M ${head.x} ${head.y + 30} l 7 8`, stroke: '#E65355', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }));
   });
   svg.appendChild(snakeLayer);
+  svg.appendChild(svgEl('g', { id: 'benefitLayer' }));
   svg.appendChild(svgEl('g', { id: 'destinationLayer' }));
   svg.appendChild(svgEl('g', { id: 'pawnLayer' }));
 }
