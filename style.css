@@ -635,8 +635,9 @@ h1 span { color: var(--accent); }
 .rules-copy h3 { color: var(--text); margin-top: 16px; }
 .rules-copy ul { padding-left: 20px; }
 
-.benefit-square { fill: rgba(232,189,102,0.34); stroke: #B7791F; stroke-width: 4; }
+.benefit-square { fill: rgba(255, 201, 60, 0.52); stroke: #B7791F; stroke-width: 6; }
 .benefit-star { font-family: Fredoka, Nunito, sans-serif; font-weight: 700; fill: #7A4A00; text-anchor: middle; dominant-baseline: central; }
+.benefit-label { font-family: Fredoka, Nunito, sans-serif; font-weight: 700; fill: #7A4A00; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.04em; }
 .benefit-modal { text-align: center; }
 .benefit-copy { color: var(--muted); font-weight: 800; line-height: 1.45; }
 .wheel-wrap {

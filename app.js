@@ -261,10 +261,13 @@ function renderBenefitSquares(game) {
   for (const square of game.benefitSquares || []) {
     const center = cellCenter(square);
     const group = svgEl('g', { 'aria-label': `Kotak benefit ${square}` });
-    group.appendChild(svgEl('circle', { class: 'benefit-square', cx: center.x, cy: center.y, r: 30 }));
-    const star = svgEl('text', { class: 'benefit-star', x: center.x, y: center.y + 1, 'font-size': 34 });
+    group.appendChild(svgEl('circle', { class: 'benefit-square', cx: center.x, cy: center.y, r: 39 }));
+    const star = svgEl('text', { class: 'benefit-star', x: center.x, y: center.y - 4, 'font-size': 50 });
     star.textContent = '★';
     group.appendChild(star);
+    const label = svgEl('text', { class: 'benefit-label', x: center.x, y: center.y + 29, 'font-size': 13 });
+    label.textContent = 'BENEFIT';
+    group.appendChild(label);
     layer.appendChild(group);
   }
 }

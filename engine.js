@@ -38,7 +38,7 @@
     }),
   ]);
 
-  const DEFAULT_BENEFIT_COUNT = 8;
+  const DEFAULT_BENEFIT_COUNT = 2;
 
   function clone(value) {
     if (typeof structuredClone === 'function') return structuredClone(value);
