@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <div class="app-shell">
@@ -157,37 +157,38 @@
       </section>
 
       <section class="view" id="view-game" aria-labelledby="gameTitle">
-        <div class="game-layout">
-          <div class="board-column">
-            <div class="game-head">
-              <div>
-                <p class="eyebrow" id="gameModeLabel">Simple Mode</p>
-                <h2 id="gameTitle">Papan 10 × 10</h2>
-              </div>
-              <button class="small-button danger" id="leaveGameButton" type="button">Keluar</button>
+        <div class="game-stage">
+          <div class="game-title-sign">
+            <h2 id="gameTitle">Ular Tangga</h2>
+            <div class="game-meta">
+              <span id="gameModeLabel">Mode: Simple</span>
+              <span id="gameSetupLabel">Pemain: 4 | Bidak per Pemain: 2</span>
             </div>
-            <div class="board-wrap" id="boardWrap">
-              <svg id="boardSvg" viewBox="0 0 1000 1000" role="img" aria-label="Papan ular tangga 10 kali 10"></svg>
-            </div>
-            <div class="base-tray" id="baseTray" aria-label="Bidak di base"></div>
           </div>
-
-          <aside class="side-panel">
-            <div id="playerCards" class="player-cards"></div>
-            <div class="turn-card">
-              <div class="turn-row">
-                <div>
-                  <span class="turn-label">Giliran</span>
-                  <strong id="turnText">-</strong>
-                </div>
-                <div class="dice" id="diceBox" aria-label="Dadu"></div>
+          <button class="small-button danger game-leave" id="leaveGameButton" type="button">Keluar</button>
+          <div class="game-layout">
+            <div id="playerCards" class="player-cards corner-cards"></div>
+            <div class="board-column">
+              <div class="board-wrap" id="boardWrap">
+                <svg id="boardSvg" viewBox="0 0 1000 1000" role="img" aria-label="Papan ular tangga 10 kali 10"></svg>
               </div>
-              <p class="message" id="gameMessage">Siap bermain.</p>
-              <div id="pawnChoices" class="pawn-choices"></div>
-              <button class="cta" id="rollButton" type="button">ROLL DICE</button>
-              <p class="status-note" id="gameNote"></p>
+              <div class="base-tray" id="baseTray" aria-label="Bidak di base"></div>
             </div>
-          </aside>
+
+            <aside class="side-panel">
+              <div class="turn-card">
+                <span class="turn-label">Giliran:</span>
+                <strong id="turnText">-</strong>
+              </div>
+              <div class="dice-card">
+                <div class="dice" id="diceBox" aria-label="Dadu"></div>
+                <p class="message" id="gameMessage">Siap bermain.</p>
+                <div id="pawnChoices" class="pawn-choices"></div>
+                <button class="cta roll-cta" id="rollButton" type="button">Kocok Dadu</button>
+                <p class="status-note" id="gameNote"></p>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 
@@ -279,7 +280,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="engine.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="engine.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

@@ -586,18 +586,26 @@ function gameMessage(game, legalMoves) {
 
 function renderPlayers(game, legalMoves) {
   const legalIds = new Set(legalMoves.map((m) => m.pawnId));
-  $('#playerCards').innerHTML = game.players.map((player) => {
+  $('#playerCards').innerHTML = game.players.map((player, playerIndex) => {
     const progress = E.playerProgress(player);
+    const baseCount = player.pawns.filter((pawn) => pawn.position === 0).length;
+    const initial = escapeHtml((player.name || 'P').trim().charAt(0).toUpperCase() || 'P');
+    const baseIcons = player.pawns.filter((pawn) => pawn.position === 0).map(() => '<span class="base-pawn-icon" aria-hidden="true"></span>').join('');
     const chips = player.pawns.map((pawn) => {
       const label = pawn.position === 0 ? 'Base' : pawn.position === 100 ? 'Finish' : pawn.position;
       return `<span class="pawn-chip ${pawn.position === 100 ? 'finished' : ''} ${legalIds.has(pawn.id) ? 'legal' : ''}">B${pawn.index}: ${label}${effectText(pawn)}</span>`;
     }).join('');
     return `
-      <article class="player-card ${player.id === game.currentPlayerId && game.phase !== 'GAME_OVER' ? 'is-active' : ''}">
-        <div class="player-card-head">
-          <span class="player-identity"><span class="color-dot" style="background:${player.color}"></span><strong>${escapeHtml(player.name)}${player.isBot ? ' 🤖' : ''}</strong></span>
-          <span class="finish-count">${progress.label} finish${player.doubleDice ? ` · 🎲×2${player.doubleDice > 1 ? ` (${player.doubleDice})` : ''}` : ''}${player.backwardDice ? ` · ↩ Mundur${player.backwardDice > 1 ? ` (${player.backwardDice})` : ''}` : ''}</span>
+      <article class="player-card corner-${playerIndex + 1} ${player.id === game.currentPlayerId && game.phase !== 'GAME_OVER' ? 'is-active' : ''}" style="--player-color:${player.color}">
+        <div class="player-main">
+          <span class="player-avatar" aria-hidden="true">${initial}${player.isBot ? '<small>🤖</small>' : ''}</span>
+          <div class="player-info">
+            <strong>P${playerIndex + 1} · ${escapeHtml(player.name)}</strong>
+            <span class="base-count">Di Base: ${baseCount} / ${player.pawns.length}</span>
+            <span class="base-icons" aria-hidden="true">${baseIcons}</span>
+          </div>
         </div>
+        <div class="player-sub">${progress.label} finish${player.doubleDice ? ` · 🎲×2${player.doubleDice > 1 ? ` (${player.doubleDice})` : ''}` : ''}${player.backwardDice ? ` · ↩ Mundur${player.backwardDice > 1 ? ` (${player.backwardDice})` : ''}` : ''}</div>
         <div class="pawn-chips">${chips}</div>
       </article>`;
   }).join('');
@@ -617,14 +625,15 @@ function renderBaseTray(game) {
 
 function renderControls(game, legalMoves) {
   const current = E.currentPlayer(game);
-  $('#gameModeLabel').textContent = `${game.mode === 'challenge' ? 'Challenge' : 'Simple'} Mode${isOnlineGame() ? ` · Room ${online.code}` : ''}`;
+  $('#gameModeLabel').textContent = `Mode: ${game.mode === 'challenge' ? 'Challenge' : 'Simple'}${isOnlineGame() ? ` · Room ${online.code}` : ''}`;
+  $('#gameSetupLabel').textContent = `Pemain: ${game.players.length} | Bidak per Pemain: ${game.pawnCount}`;
   $('#turnText').textContent = game.phase === 'GAME_OVER' ? 'Selesai' : current ? current.name : '-';
   $('#gameMessage').textContent = gameMessage(game, legalMoves);
   renderDice(game.lastDice || game.dice || 1, game.lastDiceMultiplier || 1, game.lastDiceDirection || 1);
 
   const rollButton = $('#rollButton');
   rollButton.disabled = !canCurrentHumanRoll();
-  rollButton.textContent = game.phase === 'WAIT_MOVE' ? 'PILIH BIDAK' : game.phase === 'WAIT_BENEFIT' ? 'PUTAR BENEFIT' : game.bonusRolls ? 'ROLL BONUS' : 'ROLL DICE';
+  rollButton.textContent = game.phase === 'WAIT_MOVE' ? 'Pilih Bidak' : game.phase === 'WAIT_BENEFIT' ? 'Putar Benefit' : game.bonusRolls ? 'Kocok Bonus' : 'Kocok Dadu';
 
   const choices = $('#pawnChoices');
   if (canCurrentHumanMove() && legalMoves.length) {
