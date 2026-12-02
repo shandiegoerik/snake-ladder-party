@@ -51,6 +51,7 @@
   ]);
 
   const DEFAULT_BENEFIT_COUNT = 4;
+  const DEFAULT_BENEFIT_SQUARES = Object.freeze([13, 48, 59, 86]);
 
   function clone(value) {
     if (typeof structuredClone === 'function') return structuredClone(value);
@@ -195,7 +196,9 @@
 
     const benefitSquares = Array.isArray(options.benefitSquares)
       ? normalizeBenefitSquares(options.benefitSquares, boardCheck.board)
-      : generateBenefitSquares(boardCheck.board, rng, options.benefitCount === undefined ? DEFAULT_BENEFIT_COUNT : options.benefitCount);
+      : options.benefitCount === undefined
+        ? [...DEFAULT_BENEFIT_SQUARES]
+        : generateBenefitSquares(boardCheck.board, rng, options.benefitCount);
 
     return {
       id: options.id || `game-${Date.now().toString(36)}`,
@@ -599,6 +602,7 @@
     DEFAULT_BOARD,
     BENEFITS,
     DEFAULT_BENEFIT_COUNT,
+    DEFAULT_BENEFIT_SQUARES,
     clone,
     createRng,
     shuffle,

@@ -107,10 +107,11 @@ test('shield benefit prevents capture return to base and is consumed', () => {
   assert.equal(game.currentPlayerId, 'p2');
 });
 
-test('benefit squares are scattered randomly and avoid snake/ladder starts and ends', () => {
+test('benefit squares are fixed at 13, 48, 59, and 86', () => {
   assert.equal(engine.DEFAULT_BENEFIT_COUNT, 4);
+  assert.deepEqual(engine.DEFAULT_BENEFIT_SQUARES, [13, 48, 59, 86]);
   const defaultGame = engine.createGame({ mode: 'simple', playerCount: 2, pawnCount: 1, shuffleOrder: false, rng: engine.createRng(7) });
-  assert.equal(defaultGame.benefitSquares.length, 4);
+  assert.deepEqual(defaultGame.benefitSquares, [13, 48, 59, 86]);
   const generated = engine.generateBenefitSquares(engine.DEFAULT_BOARD, engine.createRng(42), 8);
   assert.equal(generated.length, 8);
   assert.equal(new Set(generated).size, 8);

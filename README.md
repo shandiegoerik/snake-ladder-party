@@ -8,7 +8,7 @@ Game ular tangga modern berbasis web/PWA untuk 2-4 pemain. Setiap pemain punya 1
 - Mode **Challenge**: keluar base wajib angka 6 ke kotak 1.
 - Angka **6** memberi satu kocokan tambahan di kedua mode.
 - **Tabrakan**: bidak yang mendarat di kotak bidak lawan mengirim bidak lawan kembali ke base dan mendapat satu kocokan tambahan.
-- **Kotak benefit ★**: 4 kotak benefit berlogo bintang besar tersebar acak setiap pertandingan, menghindari titik awal/akhir ular dan tangga. Mendarat tepat di kotak benefit membuat pemain memutar roda benefit: Perisai Anti-Tabrak, Kunci Tangga (tidak bisa naik satu kali), Anti-Ular (tidak bisa turun satu kali), Dadu ×2 (kocokan berikutnya angkanya dikali 2), atau Mundur (kocokan berikutnya bergerak mundur sesuai angka dadu).
+- **Kotak benefit ★**: 4 kotak benefit berlogo bintang besar berada di angka 13, 48, 59, dan 86. Mendarat tepat di kotak benefit membuat pemain memutar roda benefit: Perisai Anti-Tabrak, Kunci Tangga (tidak bisa naik satu kali), Anti-Ular (tidak bisa turun satu kali), Dadu ×2 (kocokan berikutnya angkanya dikali 2), atau Mundur (kocokan berikutnya bergerak mundur sesuai angka dadu).
 - **Local Multiplayer**: 2-4 orang bergantian di satu perangkat.
 - **Play vs Bot**: 1 manusia melawan 1-3 bot. Bot memprioritaskan finish, tangga, tabrakan, benefit, posisi terbaik, dan menghindari ular bila memungkinkan.
 - **Private Room**: host membuat room, membagikan kode/link, pemain Ready, lalu server menentukan dadu dan memvalidasi langkah.
