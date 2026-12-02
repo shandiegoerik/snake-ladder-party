@@ -847,7 +847,7 @@ h1 span { color: var(--accent); }
 
 @media (min-width: 980px) {
   .game-layout {
-    grid-template-columns: minmax(230px, 320px) minmax(520px, 740px) minmax(230px, 320px);
+    grid-template-columns: minmax(220px, 300px) minmax(480px, 720px) minmax(220px, 300px);
     grid-template-rows: auto minmax(180px, 1fr) auto;
     grid-template-areas:
       "p1 board p2"
@@ -865,7 +865,7 @@ h1 span { color: var(--accent); }
   .board-column { grid-area: board; align-self: center; }
   .turn-card { grid-area: turn; }
   .dice-card { grid-area: dice; }
-  .board-wrap { position: static; width: min(720px, max(400px, calc(100vh - 300px))); }
+  .board-wrap { position: static; width: min(100%, 720px, calc(100vh - 300px)); }
   .game-title-sign { padding: 7px 16px 9px; margin-bottom: 8px; }
   .game-title-sign h2 { font-size: 2.2rem; }
   .player-card { min-height: 118px; padding: 11px; }
