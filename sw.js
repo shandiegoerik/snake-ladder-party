@@ -1,10 +1,10 @@
-const CACHE_NAME = 'snake-ladder-party-v1';
+const CACHE_NAME = 'snake-ladder-party-v2';
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './app.js',
-  './engine.js',
+  './style.css?v=2',
+  './app.js?v=2',
+  './engine.js?v=2',
   './manifest.webmanifest',
   './icon.svg',
   './favicon.svg',
