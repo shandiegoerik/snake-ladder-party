@@ -26,6 +26,8 @@ let toastTimer = null;
 let audioContext = null;
 let musicTimer = null;
 let musicStep = 0;
+let benefitSpinning = false;
+let benefitWheelRotation = 0;
 
 const online = {
   socket: null,
@@ -107,6 +109,9 @@ function playSfx(name) {
   if (name === 'finish') [659, 784, 988].forEach((f, i) => beep(f, 0.1, 'triangle', 0.045, i * 0.07));
   if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.14, 'triangle', 0.05, i * 0.1));
   if (name === 'bonus') beep(880, 0.09, 'triangle', 0.04);
+  if (name === 'capture') [220, 330, 440].forEach((f, i) => beep(f, 0.08, 'square', 0.03, i * 0.06));
+  if (name === 'benefit') [784, 988, 1175].forEach((f, i) => beep(f, 0.09, 'triangle', 0.04, i * 0.07));
+  if (name === 'ladder_blocked' || name === 'snake_blocked') beep(330, 0.12, 'triangle', 0.04);
 }
 
 function startMusic() {
@@ -184,6 +189,7 @@ function buildBoard() {
     }
   }
   svg.appendChild(cells);
+  svg.appendChild(svgEl('g', { id: 'benefitLayer' }));
 
   const ladderLayer = svgEl('g', { id: 'ladderLayer' });
   for (const [fromText, to] of Object.entries(E.DEFAULT_BOARD.ladders)) {
@@ -246,6 +252,21 @@ function buildBoard() {
   svg.appendChild(snakeLayer);
   svg.appendChild(svgEl('g', { id: 'destinationLayer' }));
   svg.appendChild(svgEl('g', { id: 'pawnLayer' }));
+}
+
+function renderBenefitSquares(game) {
+  const layer = $('#benefitLayer');
+  if (!layer || !game) return;
+  layer.innerHTML = '';
+  for (const square of game.benefitSquares || []) {
+    const center = cellCenter(square);
+    const group = svgEl('g', { 'aria-label': `Kotak benefit ${square}` });
+    group.appendChild(svgEl('circle', { class: 'benefit-square', cx: center.x, cy: center.y, r: 30 }));
+    const star = svgEl('text', { class: 'benefit-star', x: center.x, y: center.y + 1, 'font-size': 34 });
+    star.textContent = '★';
+    group.appendChild(star);
+    layer.appendChild(group);
+  }
 }
 
 function ensurePawnNodes(game) {
@@ -401,13 +422,109 @@ function canCurrentHumanRoll() {
   return Boolean(player && !player.isBot);
 }
 
+function benefitMeta(id) {
+  return (E.BENEFITS || []).find((benefit) => benefit.id === id) || { id, label: id, icon: '★', description: '' };
+}
+
+function effectText(pawn) {
+  const effects = E.normalizeEffects ? E.normalizeEffects(pawn.effects) : (pawn.effects || {});
+  const parts = [];
+  for (const benefit of E.BENEFITS || []) {
+    if (effects[benefit.id]) parts.push(`${benefit.icon}${effects[benefit.id] > 1 ? `×${effects[benefit.id]}` : ''}`);
+  }
+  return parts.length ? ` ${parts.join(' ')}` : '';
+}
+
+function canSpinBenefit() {
+  const game = activeGame();
+  if (!game || game.phase !== 'WAIT_BENEFIT' || benefitSpinning) return false;
+  if (isOnlineGame()) return game.currentPlayerId === online.meId;
+  const player = E.currentPlayer(game);
+  return Boolean(player && !player.isBot);
+}
+
+function showBenefitModal() {
+  const game = activeGame();
+  if (!game || game.phase !== 'WAIT_BENEFIT' || !game.pendingBenefit) return;
+  const player = game.players.find((p) => p.id === game.pendingBenefit.playerId);
+  $('#benefitCopy').textContent = `${player ? player.name : 'Pemain'} mendarat di kotak benefit ${game.pendingBenefit.position} dengan Bidak ${game.pendingBenefit.pawnIndex}. Putar roda untuk menentukan benefit bidak ini.`;
+  if (!benefitSpinning) $('#benefitResult').textContent = 'Siap memutar…';
+  const button = $('#spinBenefitButton');
+  if (isOnlineGame() && game.currentPlayerId !== online.meId) {
+    button.disabled = true;
+    button.textContent = 'MENUNGGU PEMAIN';
+  } else if (!isOnlineGame() && player && player.isBot) {
+    button.disabled = true;
+    button.textContent = 'BOT MEMUTAR…';
+  } else {
+    button.disabled = benefitSpinning;
+    button.textContent = 'PUTAR RODA';
+  }
+  openModal('benefitModal');
+}
+
+function syncBenefitModal() {
+  if (benefitSpinning) return;
+  const game = activeGame();
+  if (game && game.phase === 'WAIT_BENEFIT') showBenefitModal();
+  else closeModal('benefitModal');
+}
+
+async function animateBenefitResult(benefit) {
+  const meta = benefitMeta(benefit && benefit.id);
+  benefitSpinning = true;
+  openModal('benefitModal');
+  $('#benefitResult').textContent = 'Roda berputar…';
+  $('#spinBenefitButton').disabled = true;
+  const centers = { shield: 0, ladderLock: 120, snakeShield: 240 };
+  const center = centers[meta.id] || 0;
+  const current = ((benefitWheelRotation % 360) + 360) % 360;
+  const adjustment = ((360 - center - current) % 360 + 360) % 360;
+  benefitWheelRotation += 1080 + adjustment;
+  const wheel = $('#benefitWheel');
+  wheel.style.transform = `rotate(${benefitWheelRotation}deg)`;
+  playSfx('benefit');
+  await delay(1700);
+  $('#benefitResult').textContent = `${meta.icon} ${meta.label}: ${meta.description}`;
+  await delay(950);
+  benefitSpinning = false;
+  closeModal('benefitModal');
+}
+
+async function spinLocalBenefit(token = localTurnToken) {
+  if (!localGame || localGame.phase !== 'WAIT_BENEFIT' || benefitSpinning) return;
+  const player = E.currentPlayer(localGame);
+  if (!player) return;
+  const result = E.resolveBenefit(localGame, player.id);
+  if (!result.ok) { showToast(result.error); renderGame(); return; }
+  await animateBenefitResult(result.benefit);
+  if (token !== localTurnToken) return;
+  renderGame();
+  if (!finishIfNeeded()) scheduleBot(token);
+}
+
+async function handleBenefitFlow(token = localTurnToken) {
+  if (!localGame || localGame.phase !== 'WAIT_BENEFIT') return;
+  showBenefitModal();
+  const player = E.currentPlayer(localGame);
+  if (player && player.isBot) {
+    await delay(650);
+    if (token === localTurnToken) await spinLocalBenefit(token);
+  }
+}
+
 function movePreview(move) {
   const from = move.from === 0 ? 'Base' : move.from;
-  let suffix = '';
-  if (move.isFinish) suffix = ' · Finish!';
-  else if (move.effect === 'ladder') suffix = ` · Tangga ke ${move.resolvedTo}`;
-  else if (move.effect === 'snake') suffix = ` · Ular ke ${move.resolvedTo}`;
-  return `${from} → ${move.landing}${suffix}`;
+  const parts = [];
+  if (move.isFinish) parts.push('Finish!');
+  else if (move.effect === 'ladder') parts.push(`Tangga ke ${move.resolvedTo}`);
+  else if (move.effect === 'snake') parts.push(`Ular ke ${move.resolvedTo}`);
+  else if (move.effect === 'ladder_blocked') parts.push('Kunci Tangga: tidak naik');
+  else if (move.effect === 'snake_blocked') parts.push('Anti-Ular: tidak turun');
+  if (move.capturedCount) parts.push(`Tabrak ${move.capturedCount} bidak`);
+  if (move.shieldedCount) parts.push('Perisai lawan');
+  if (move.benefit) parts.push('Kotak benefit ★');
+  return `${from} → ${move.landing}${parts.length ? ` · ${parts.join(' · ')}` : ''}`;
 }
 
 function gameMessage(game, legalMoves) {
@@ -419,19 +536,32 @@ function gameMessage(game, legalMoves) {
     return `${winner ? winner.name : 'Pemenang'} menang. Semua bidaknya finish!`;
   }
   if (event.type === 'no_moves') {
-    return `${event.message || 'Tidak ada langkah valid.'}${event.bonus ? ' Giliran tambahan!' : ''}`;
+    return `${event.message || 'Tidak ada langkah valid.'}${event.bonus ? ' Kocokan tambahan!' : ''}`;
+  }
+  if (game.phase === 'WAIT_BENEFIT') {
+    if (isOnlineGame() && game.currentPlayerId !== online.meId) return `Menunggu ${current.name} memutar roda benefit.`;
+    if (current && current.isBot) return `${current.name} mendarat di kotak benefit dan akan memutar roda.`;
+    return 'Mendarat di kotak benefit! Putar roda untuk mendapat benefit.';
+  }
+  if (event.type === 'benefit' && event.benefit) {
+    const meta = benefitMeta(event.benefit.id);
+    return `${meta.icon} ${meta.label} aktif untuk Bidak ${event.pawnIndex}.${event.bonus ? ' Kocokan tambahan!' : ''}`;
   }
   if (game.phase === 'WAIT_MOVE') {
     if (isOnlineGame() && game.currentPlayerId !== online.meId) return `Menunggu ${current.name} memilih bidak.`;
     if (current && current.isBot) return `${current.name} sedang memilih bidak terbaik.`;
     return legalMoves.length === 1 ? 'Satu bidak valid. Ketuk bidak atau tujuannya.' : 'Pilih bidak yang ditandai.';
   }
-  if (event.type === 'move' || event.type === 'win') {
+  if (event.type === 'move' || event.type === 'win' || event.type === 'benefit_pending') {
     const move = event.move;
     if (move && move.isFinish) return 'Finish! Satu bidak mencapai kotak 100.';
+    if (event.capturedCount) return `Menabrak lawan! ${event.capturedCount} bidak lawan kembali ke base. Kocokan tambahan!`;
+    if (event.shieldedCount) return 'Perisai Anti-Tabrak aktif! Bidak lawan tidak kembali ke base.';
     if (move && move.effect === 'ladder') return `Naik tangga! ${move.effectFrom} → ${move.effectTo}.`;
     if (move && move.effect === 'snake') return `Turun ular! ${move.effectFrom} → ${move.effectTo}.`;
-    if (event.bonus) return 'Angka 6. Giliran tambahan!';
+    if (move && move.effect === 'ladder_blocked') return 'Kunci Tangga aktif. Bidak tidak bisa naik.';
+    if (move && move.effect === 'snake_blocked') return 'Anti-Ular aktif. Bidak tidak bisa turun.';
+    if (event.bonus) return event.dice === 6 ? 'Angka 6. Kocokan tambahan!' : 'Kocokan tambahan!';
   }
   if (game.mode === 'challenge' && current && current.pawns.every((p) => p.position === 0 || p.position === 100)) {
     return 'Butuh angka 6 untuk keluar base.';
@@ -447,7 +577,7 @@ function renderPlayers(game, legalMoves) {
     const progress = E.playerProgress(player);
     const chips = player.pawns.map((pawn) => {
       const label = pawn.position === 0 ? 'Base' : pawn.position === 100 ? 'Finish' : pawn.position;
-      return `<span class="pawn-chip ${pawn.position === 100 ? 'finished' : ''} ${legalIds.has(pawn.id) ? 'legal' : ''}">B${pawn.index}: ${label}</span>`;
+      return `<span class="pawn-chip ${pawn.position === 100 ? 'finished' : ''} ${legalIds.has(pawn.id) ? 'legal' : ''}">B${pawn.index}: ${label}${effectText(pawn)}</span>`;
     }).join('');
     return `
       <article class="player-card ${player.id === game.currentPlayerId && game.phase !== 'GAME_OVER' ? 'is-active' : ''}">
@@ -481,7 +611,7 @@ function renderControls(game, legalMoves) {
 
   const rollButton = $('#rollButton');
   rollButton.disabled = !canCurrentHumanRoll();
-  rollButton.textContent = game.phase === 'WAIT_MOVE' ? 'PILIH BIDAK' : 'ROLL DICE';
+  rollButton.textContent = game.phase === 'WAIT_MOVE' ? 'PILIH BIDAK' : game.phase === 'WAIT_BENEFIT' ? 'PUTAR BENEFIT' : game.bonusRolls ? 'ROLL BONUS' : 'ROLL DICE';
 
   const choices = $('#pawnChoices');
   if (canCurrentHumanMove() && legalMoves.length) {
@@ -501,7 +631,7 @@ function renderControls(game, legalMoves) {
     const roomPlayer = online.room && online.room.players.find((p) => p.id === game.currentPlayerId);
     $('#gameNote').textContent = roomPlayer && !roomPlayer.connected ? `${roomPlayer.name} sedang terputus. Ia bisa reconnect dengan sesi yang sama.` : 'Server menentukan dadu dan memvalidasi langkah.';
   } else {
-    $('#gameNote').textContent = game.mode === 'challenge' ? 'Challenge: angka 6 memberi giliran tambahan.' : 'Simple: semua angka bisa keluar base.';
+    $('#gameNote').textContent = 'Angka 6 dan tabrakan memberi kocokan tambahan. Kotak ★ adalah benefit acak.';
   }
 }
 
@@ -509,11 +639,13 @@ function renderGame() {
   const game = activeGame();
   if (!game) return;
   const legalMoves = activeLegalMoves(game);
+  renderBenefitSquares(game);
   renderPawns(game, legalMoves);
   renderDestinations(legalMoves);
   renderPlayers(game, legalMoves);
   renderBaseTray(game);
   renderControls(game, legalMoves);
+  syncBenefitModal();
 }
 
 function escapeHtml(value) {
@@ -542,6 +674,8 @@ async function animateMoveEvent(event) {
     await delay(520);
   }
   if (move.isFinish) { playSfx('finish'); vibrate(70); }
+  if (event.capturedCount) { playSfx('capture'); vibrate([70, 40, 70]); }
+  if (event.shieldedCount) playSfx('ladder_blocked');
   if (event.bonus) playSfx('bonus');
   overridePositions.delete(move.pawnId);
   busy = false;
@@ -566,7 +700,8 @@ function scheduleBot(token = localTurnToken) {
   if (!current || !current.isBot || localGame.phase === 'GAME_OVER') return;
   setTimeout(() => {
     if (token !== localTurnToken || busy || isOnlineGame()) return;
-    botTurn(token);
+    if (localGame.phase === 'WAIT_BENEFIT') handleBenefitFlow(token);
+    else botTurn(token);
   }, settings.reducedMotion ? 60 : 650 * Number(settings.animationSpeed || 1));
 }
 
@@ -574,6 +709,7 @@ async function botTurn(token) {
   if (!localGame || token !== localTurnToken) return;
   const current = E.currentPlayer(localGame);
   if (!current || !current.isBot) return;
+  if (localGame.phase === 'WAIT_BENEFIT') { await handleBenefitFlow(token); return; }
   busy = true;
   renderGame();
   const result = E.rollDice(localGame);
@@ -599,6 +735,10 @@ async function applyLocalMove(pawnId, token = localTurnToken) {
   if (!result.ok) { showToast(result.error); renderGame(); return; }
   await animateMoveEvent(result.event);
   if (token !== localTurnToken) return;
+  if (localGame.phase === 'WAIT_BENEFIT') {
+    await handleBenefitFlow(token);
+    if (localGame.phase === 'WAIT_BENEFIT') return;
+  }
   if (!finishIfNeeded()) scheduleBot(token);
 }
 
@@ -625,8 +765,8 @@ function choosePawn(pawnId) {
 
 function modeRuleText(mode) {
   return mode === 'challenge'
-    ? 'Challenge: keluar base wajib angka 6 ke kotak 1. Angka 6 memberi giliran tambahan dan bisa dipakai untuk bidak aktif.'
-    : 'Simple: semua angka dadu bisa keluar base ke kotak sesuai angka. Tidak ada giliran tambahan.';
+    ? 'Challenge: keluar base wajib angka 6 ke kotak 1. Angka 6 dan tabrakan memberi kocokan tambahan; kotak ★ memberi benefit roda putar.'
+    : 'Simple: semua angka dadu bisa keluar base. Angka 6 dan tabrakan memberi kocokan tambahan; kotak ★ memberi benefit roda putar.';
 }
 
 function renderSetup() {
@@ -697,6 +837,8 @@ function startLocalGame(config = null) {
   online.room = null;
   localTurnToken += 1;
   busy = false;
+  benefitSpinning = false;
+  closeModal('benefitModal');
   overridePositions.clear();
   localGame = E.createGame({
     mode: effective.mode,
@@ -716,7 +858,9 @@ function renderResult() {
   $('#resultTitle').textContent = winner ? `${winner.name} Menang!` : 'Pertandingan Selesai';
   const totalLadders = game.players.reduce((sum, p) => sum + p.stats.ladders, 0);
   const totalSnakes = game.players.reduce((sum, p) => sum + p.stats.snakes, 0);
-  $('#resultSummary').textContent = `${game.turnCount} roll dadu · ${totalLadders} tangga dilalui · ${totalSnakes} ular dilalui · Mode ${game.mode === 'challenge' ? 'Challenge' : 'Simple'}.`;
+  const totalCaptures = game.players.reduce((sum, p) => sum + (p.stats.captures || 0), 0);
+  const totalBenefits = game.players.reduce((sum, p) => sum + (p.stats.benefits || 0), 0);
+  $('#resultSummary').textContent = `${game.turnCount} roll dadu · ${totalLadders} tangga · ${totalSnakes} ular · ${totalCaptures} tabrakan · ${totalBenefits} benefit · Mode ${game.mode === 'challenge' ? 'Challenge' : 'Simple'}.`;
   const rows = game.players.map((player) => {
     const progress = E.playerProgress(player);
     const positions = player.pawns.map((p) => p.position === 0 ? 'Base' : p.position).join(', ');
@@ -926,8 +1070,11 @@ async function handleOnlineGamePayload(payload, force = false) {
   online.lastRevision = game.revision;
   showView(game.phase === 'GAME_OVER' ? 'view-game' : 'view-game');
   const event = game.lastEvent || {};
-  if (previousRevision !== null && (event.type === 'move' || event.type === 'win') && event.move) {
+  if (previousRevision !== null && (event.type === 'move' || event.type === 'win' || event.type === 'benefit_pending') && event.move) {
     await animateMoveEvent(event);
+  } else if (previousRevision !== null && event.type === 'benefit' && event.benefit) {
+    await animateBenefitResult(event.benefit);
+    renderGame();
   } else {
     if (event.type === 'rolled' || event.type === 'no_moves') renderDice(event.dice || game.lastDice || 1);
     renderGame();
@@ -966,6 +1113,22 @@ function sendOnlineMove(pawnId) {
   });
 }
 
+function sendOnlineBenefit() {
+  if (!online.socket || !online.game || !canSpinBenefit()) return;
+  benefitSpinning = true;
+  $('#spinBenefitButton').disabled = true;
+  $('#benefitResult').textContent = 'Meminta server memutar roda…';
+  online.socket.emit('game:benefit', { revision: online.game.revision }, (response) => {
+    if (!response || !response.ok) {
+      benefitSpinning = false;
+      showToast(response && response.error ? response.error : 'Putar benefit gagal.');
+      renderGame();
+      return;
+    }
+    handleOnlineGamePayload(response);
+  });
+}
+
 function leaveOnlineRoom() {
   if (online.socket && online.room) online.socket.emit('room:leave', {}, () => {});
   online.room = null;
@@ -986,6 +1149,8 @@ function leaveCurrentGame() {
   }
   localTurnToken += 1;
   busy = false;
+  benefitSpinning = false;
+  closeModal('benefitModal');
   overridePositions.clear();
   if (isOnlineGame() || online.room) leaveOnlineRoom();
   localGame = null;
@@ -1050,6 +1215,10 @@ function bindEvents() {
     ensureAudio();
     if (isOnlineGame()) sendOnlineRoll(); else handleLocalRoll();
   });
+  $('#spinBenefitButton').addEventListener('click', () => {
+    ensureAudio();
+    if (isOnlineGame()) sendOnlineBenefit(); else spinLocalBenefit(localTurnToken);
+  });
   $('#rematchButton').addEventListener('click', () => {
     if (isOnlineGame()) {
       online.socket.emit('game:rematch', {}, (response) => {
@@ -1078,7 +1247,7 @@ function bindEvents() {
 
   $$('[data-close-modal]').forEach((button) => button.addEventListener('click', () => closeModal(button.dataset.closeModal)));
   $$('.modal-backdrop').forEach((backdrop) => backdrop.addEventListener('click', (event) => {
-    if (event.target === backdrop) backdrop.hidden = true;
+    if (event.target === backdrop && backdrop.id !== 'benefitModal') backdrop.hidden = true;
   }));
 
   $('#musicToggle').checked = Boolean(settings.music);

@@ -32,7 +32,7 @@
         <div class="hero-card">
           <p class="eyebrow">Guest · Main tanpa daftar akun</p>
           <h1 id="homeTitle">SNAKE & LADDER<br><span>PARTY</span></h1>
-          <p class="hero-copy">Ular tangga klasik dengan pilihan bidak. Naik tangga, hindari ular, dan finishkan semua bidakmu.</p>
+          <p class="hero-copy">Ular tangga klasik dengan pilihan bidak. Tabrak lawan untuk mengirimnya ke base, kumpulkan benefit dari roda putar, dan finishkan semua bidakmu.</p>
           <div class="hero-board" aria-hidden="true">
             <span>100</span><span>92</span><span>79</span><span>60</span><span>41</span><span>22</span><span>1</span>
           </div>
@@ -237,19 +237,41 @@
       </div>
       <div class="rules-copy">
         <h3>Simple</h3>
-        <p>Semua angka dadu bisa mengeluarkan bidak dari base ke kotak sesuai angka. Tidak ada giliran tambahan.</p>
+        <p>Semua angka dadu bisa mengeluarkan bidak dari base ke kotak sesuai angka. Angka 6 memberi satu kocokan tambahan.</p>
         <h3>Challenge</h3>
-        <p>Keluar base wajib angka 6 dan masuk ke kotak 1. Angka 6 juga memberi giliran tambahan; kamu boleh memilih mengeluarkan bidak atau menggerakkan bidak aktif sejauh 6.</p>
+        <p>Keluar base wajib angka 6 dan masuk ke kotak 1. Angka 6 juga memberi satu kocokan tambahan; kamu boleh memilih mengeluarkan bidak atau menggerakkan bidak aktif sejauh 6.</p>
         <h3>Aturan bersama</h3>
         <ul>
           <li>Setiap pemain punya 1-4 bidak; jumlahnya sama untuk semua pemain.</li>
           <li>Setelah roll, pilih tepat satu bidak valid.</li>
           <li>Finish harus angka tepat. Bidak yang sudah finish tidak bisa digerakkan lagi.</li>
           <li>Ular dan tangga hanya aktif jika bidak mendarat tepat di titik awalnya.</li>
-          <li>Beberapa bidak boleh berada di kotak yang sama; tidak ada menendang lawan.</li>
+          <li>Jika bidak mendarat di kotak bidak lawan, bidak lawan kembali ke base dan penabrak mendapat satu kocokan tambahan.</li>
+          <li>Kotak benefit tersebar acak di papan. Mendarat tepat di kotak benefit membuat pemain memutar roda benefit untuk bidak tersebut.</li>
+          <li>Benefit roda: Perisai Anti-Tabrak, Kunci Tangga (tidak bisa naik satu kali), dan Anti-Ular (tidak bisa turun satu kali).</li>
           <li>Pemenang adalah pemain pertama yang semua bidaknya mencapai kotak 100.</li>
         </ul>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="benefitModal" hidden>
+    <div class="modal benefit-modal" role="dialog" aria-modal="true" aria-labelledby="benefitTitle">
+      <div class="modal-head">
+        <h2 id="benefitTitle">Kotak Benefit!</h2>
+        <span class="badge">Roda Putar</span>
+      </div>
+      <p class="benefit-copy" id="benefitCopy">Putar roda untuk menentukan benefit bidak ini.</p>
+      <div class="wheel-wrap" aria-hidden="true">
+        <div class="wheel-pointer"></div>
+        <div class="benefit-wheel" id="benefitWheel">
+          <span class="wheel-label wheel-shield">🛡<small>Anti-Tabrak</small></span>
+          <span class="wheel-label wheel-ladder">🔒<small>Kunci Tangga</small></span>
+          <span class="wheel-label wheel-snake">🐍<small>Anti-Ular</small></span>
+        </div>
+      </div>
+      <p class="benefit-result" id="benefitResult">Siap memutar…</p>
+      <button class="cta" id="spinBenefitButton" type="button">PUTAR RODA</button>
     </div>
   </div>
 

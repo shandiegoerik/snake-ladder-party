@@ -17,6 +17,29 @@
     snakes: Object.freeze({ 98: 76, 87: 53, 64: 36, 47: 26, 31: 14 }),
   });
 
+  const BENEFITS = Object.freeze([
+    Object.freeze({
+      id: 'shield',
+      label: 'Perisai Anti-Tabrak',
+      icon: '🛡',
+      description: 'Saat bidak ini ditabrak lawan, bidak tidak kembali ke base.',
+    }),
+    Object.freeze({
+      id: 'ladderLock',
+      label: 'Kunci Tangga',
+      icon: '🔒',
+      description: 'Saat bidak ini mendapat tangga, bidak tidak bisa naik satu kali.',
+    }),
+    Object.freeze({
+      id: 'snakeShield',
+      label: 'Anti-Ular',
+      icon: '🐍',
+      description: 'Saat bidak ini mendapat ular, bidak tidak bisa turun satu kali.',
+    }),
+  ]);
+
+  const DEFAULT_BENEFIT_COUNT = 8;
+
   function clone(value) {
     if (typeof structuredClone === 'function') return structuredClone(value);
     return JSON.parse(JSON.stringify(value));
@@ -82,6 +105,45 @@
     return { position, effect: null, from: position, to: position };
   }
 
+  function emptyEffects() {
+    return { shield: 0, ladderLock: 0, snakeShield: 0 };
+  }
+
+  function normalizeEffects(effects) {
+    const normalized = emptyEffects();
+    if (effects && typeof effects === 'object') {
+      for (const benefit of BENEFITS) {
+        normalized[benefit.id] = Math.max(0, Number(effects[benefit.id] || 0));
+      }
+    }
+    return normalized;
+  }
+
+  function benefitForbiddenSquares(board) {
+    const normalized = normalizeBoard(board);
+    const forbidden = new Set([1, 100]);
+    for (const [from, to] of Object.entries(normalized.ladders)) { forbidden.add(Number(from)); forbidden.add(Number(to)); }
+    for (const [from, to] of Object.entries(normalized.snakes)) { forbidden.add(Number(from)); forbidden.add(Number(to)); }
+    return forbidden;
+  }
+
+  function generateBenefitSquares(board, rng = Math.random, count = DEFAULT_BENEFIT_COUNT) {
+    const forbidden = benefitForbiddenSquares(board);
+    const candidates = [];
+    for (let square = 2; square <= 99; square += 1) {
+      if (!forbidden.has(square)) candidates.push(square);
+    }
+    return shuffle(candidates, rng).slice(0, Math.min(Math.max(0, Number(count || 0)), candidates.length)).sort((a, b) => a - b);
+  }
+
+  function normalizeBenefitSquares(squares, board) {
+    const forbidden = benefitForbiddenSquares(board);
+    const unique = [...new Set((Array.isArray(squares) ? squares : []).map(Number))]
+      .filter((square) => Number.isInteger(square) && square >= 2 && square <= 99 && !forbidden.has(square))
+      .sort((a, b) => a - b);
+    return unique;
+  }
+
   function cleanName(name, fallback) {
     const text = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 24);
     return text || fallback;
@@ -109,17 +171,23 @@
           id: `${id}-pawn-${pawnIndex + 1}`,
           index: pawnIndex + 1,
           position: 0,
+          effects: emptyEffects(),
         })),
-        stats: { rolls: 0, ladders: 0, snakes: 0, finishes: 0 },
+        stats: { rolls: 0, ladders: 0, snakes: 0, finishes: 0, captures: 0, captured: 0, benefits: 0 },
       };
     });
 
     if (options.shuffleOrder !== false) players = shuffle(players, rng);
 
+    const benefitSquares = Array.isArray(options.benefitSquares)
+      ? normalizeBenefitSquares(options.benefitSquares, boardCheck.board)
+      : generateBenefitSquares(boardCheck.board, rng, options.benefitCount === undefined ? DEFAULT_BENEFIT_COUNT : options.benefitCount);
+
     return {
       id: options.id || `game-${Date.now().toString(36)}`,
       mode,
       board: boardCheck.board,
+      benefitSquares,
       players,
       currentPlayerIndex: 0,
       currentPlayerId: players[0].id,
@@ -129,6 +197,8 @@
       winnerId: null,
       revision: 0,
       turnCount: 0,
+      bonusRolls: 0,
+      pendingBenefit: null,
       lastEvent: { type: 'created', playerId: players[0].id },
       lastMove: null,
       createdAt: new Date().toISOString(),
@@ -146,6 +216,27 @@
   function pathForMove(from, landing) {
     if (from === 0) return Array.from({ length: landing }, (_, i) => i + 1);
     return Array.from({ length: landing - from }, (_, i) => from + i + 1);
+  }
+
+  function capturePreview(state, player, resolvedTo) {
+    if (!state || !player || resolvedTo <= 0 || resolvedTo >= 100) return [];
+    const captures = [];
+    for (const opponent of state.players) {
+      if (opponent.id === player.id) continue;
+      for (const opponentPawn of opponent.pawns) {
+        if (opponentPawn.position === resolvedTo) {
+          const effects = normalizeEffects(opponentPawn.effects);
+          captures.push({
+            playerId: opponent.id,
+            playerName: opponent.name,
+            pawnId: opponentPawn.id,
+            pawnIndex: opponentPawn.index,
+            shielded: effects.shield > 0,
+          });
+        }
+      }
+    }
+    return captures;
   }
 
   function legalMoveForPawn(state, player, pawn, dice) {
@@ -167,19 +258,41 @@
       if (landing > 100) return null;
     }
 
-    const resolved = resolveTile(landing, state.board);
+    const tile = resolveTile(landing, state.board);
+    const effects = normalizeEffects(pawn.effects);
+    let resolvedTo = tile.position;
+    let effect = tile.effect;
+    let blockedEffect = null;
+    if (tile.effect === 'ladder' && effects.ladderLock > 0) {
+      resolvedTo = landing;
+      effect = 'ladder_blocked';
+      blockedEffect = 'ladderLock';
+    } else if (tile.effect === 'snake' && effects.snakeShield > 0) {
+      resolvedTo = landing;
+      effect = 'snake_blocked';
+      blockedEffect = 'snakeShield';
+    }
+    const captures = capturePreview(state, player, resolvedTo);
+    const capturedCount = captures.filter((capture) => !capture.shielded).length;
+    const shieldedCount = captures.filter((capture) => capture.shielded).length;
+    const benefit = Array.isArray(state.benefitSquares) && state.benefitSquares.includes(resolvedTo) && resolvedTo !== 100;
     return {
       playerId: player.id,
       pawnId: pawn.id,
       pawnIndex: pawn.index,
       from: pawn.position,
       landing,
-      resolvedTo: resolved.position,
-      effect: resolved.effect,
-      effectFrom: resolved.effect ? resolved.from : null,
-      effectTo: resolved.effect ? resolved.to : null,
+      resolvedTo,
+      effect,
+      effectFrom: tile.effect ? tile.from : null,
+      effectTo: tile.effect ? resolvedTo : null,
+      blockedEffect,
+      captures,
+      capturedCount,
+      shieldedCount,
+      benefit,
       isExit,
-      isFinish: resolved.position === 100,
+      isFinish: resolvedTo === 100,
       path: pathForMove(pawn.position, landing),
     };
   }
@@ -196,10 +309,22 @@
     state.currentPlayerId = state.players[state.currentPlayerIndex].id;
   }
 
+  function resolveTurnAfterAction(state) {
+    state.dice = null;
+    state.phase = 'WAIT_ROLL';
+    if (!state.bonusRolls || state.bonusRolls <= 0) {
+      state.bonusRolls = 0;
+      advancePlayer(state);
+    }
+  }
+
   function rollDice(state, rng = Math.random) {
     if (!state || state.phase !== 'WAIT_ROLL') return { ok: false, error: 'Dadu hanya bisa dikocok saat menunggu roll.' };
     const player = currentPlayer(state);
     if (!player) return { ok: false, error: 'Pemain aktif tidak ditemukan.' };
+
+    const usingBonus = Boolean(state.bonusRolls && state.bonusRolls > 0);
+    if (usingBonus) state.bonusRolls -= 1;
 
     const dice = 1 + Math.floor(Math.min(0.999999, Math.max(0, rng())) * 6);
     state.dice = dice;
@@ -210,24 +335,34 @@
 
     const legalMoves = getLegalMoves(state, player.id, dice);
     if (legalMoves.length === 0) {
-      const bonus = state.mode === 'challenge' && dice === 6;
+      const bonusRollsEarned = dice === 6 ? 1 : 0;
+      state.bonusRolls = (state.bonusRolls || 0) + bonusRollsEarned;
+      const bonus = state.bonusRolls > 0;
       state.lastEvent = {
         type: 'no_moves',
         playerId: player.id,
         dice,
         bonus,
+        bonusRollsEarned,
+        bonusRollsRemaining: state.bonusRolls,
+        usingBonus,
         message: state.mode === 'challenge' && player.pawns.every((p) => p.position === 0 || p.position === 100)
           ? 'Butuh angka 6 untuk keluar base.'
           : 'Tidak ada langkah valid.',
       };
-      state.dice = null;
-      state.phase = 'WAIT_ROLL';
-      if (!bonus) advancePlayer(state);
+      resolveTurnAfterAction(state);
       state.revision += 1;
       return { ok: true, dice, legalMoves, event: clone(state.lastEvent), state };
     }
 
-    state.lastEvent = { type: 'rolled', playerId: player.id, dice, legalPawnIds: legalMoves.map((m) => m.pawnId) };
+    state.lastEvent = {
+      type: 'rolled',
+      playerId: player.id,
+      dice,
+      usingBonus,
+      bonusRollsRemaining: state.bonusRolls || 0,
+      legalPawnIds: legalMoves.map((m) => m.pawnId),
+    };
     state.revision += 1;
     return { ok: true, dice, legalMoves, event: clone(state.lastEvent), state };
   }
@@ -243,21 +378,56 @@
     if (!move) return { ok: false, error: 'Langkah bidak tidak valid.' };
 
     const dice = state.dice;
+    pawn.effects = normalizeEffects(pawn.effects);
+    if (move.blockedEffect) pawn.effects[move.blockedEffect] = Math.max(0, pawn.effects[move.blockedEffect] - 1);
     pawn.position = move.resolvedTo;
     if (move.effect === 'ladder') player.stats.ladders += 1;
     if (move.effect === 'snake') player.stats.snakes += 1;
     if (move.isFinish) player.stats.finishes += 1;
 
+    const captures = [];
+    if (move.resolvedTo > 0 && move.resolvedTo < 100) {
+      for (const opponent of state.players) {
+        if (opponent.id === player.id) continue;
+        for (const opponentPawn of opponent.pawns) {
+          if (opponentPawn.position !== move.resolvedTo) continue;
+          opponentPawn.effects = normalizeEffects(opponentPawn.effects);
+          if (opponentPawn.effects.shield > 0) {
+            opponentPawn.effects.shield -= 1;
+            captures.push({ playerId: opponent.id, playerName: opponent.name, pawnId: opponentPawn.id, pawnIndex: opponentPawn.index, shielded: true });
+          } else {
+            opponentPawn.position = 0;
+            opponent.stats.captured = (opponent.stats.captured || 0) + 1;
+            player.stats.captures = (player.stats.captures || 0) + 1;
+            captures.push({ playerId: opponent.id, playerName: opponent.name, pawnId: opponentPawn.id, pawnIndex: opponentPawn.index, shielded: false });
+          }
+        }
+      }
+    }
+    const capturedCount = captures.filter((capture) => !capture.shielded).length;
+    const shieldedCount = captures.filter((capture) => capture.shielded).length;
+    move.captures = captures;
+    move.capturedCount = capturedCount;
+    move.shieldedCount = shieldedCount;
+
     const won = player.pawns.every((p) => p.position === 100);
-    const bonus = !won && state.mode === 'challenge' && dice === 6;
+    const bonusRollsEarned = won ? 0 : (dice === 6 ? 1 : 0) + (capturedCount > 0 ? 1 : 0);
+    state.bonusRolls = (state.bonusRolls || 0) + bonusRollsEarned;
+    const benefitPending = !won && move.benefit;
     state.lastMove = clone(move);
     state.lastEvent = {
-      type: won ? 'win' : 'move',
+      type: won ? 'win' : benefitPending ? 'benefit_pending' : 'move',
       playerId: player.id,
       pawnId: pawn.id,
       dice,
       move: clone(move),
-      bonus,
+      captures: clone(captures),
+      capturedCount,
+      shieldedCount,
+      bonus: state.bonusRolls > 0,
+      bonusRollsEarned,
+      bonusRollsRemaining: state.bonusRolls,
+      benefitPending,
       winnerId: won ? player.id : null,
     };
     state.dice = null;
@@ -265,12 +435,43 @@
     if (won) {
       state.phase = 'GAME_OVER';
       state.winnerId = player.id;
+      state.pendingBenefit = null;
+    } else if (benefitPending) {
+      state.phase = 'WAIT_BENEFIT';
+      state.pendingBenefit = { playerId: player.id, pawnId: pawn.id, pawnIndex: pawn.index, position: pawn.position };
     } else {
-      state.phase = 'WAIT_ROLL';
-      if (!bonus) advancePlayer(state);
+      resolveTurnAfterAction(state);
     }
     state.revision += 1;
     return { ok: true, move: clone(move), event: clone(state.lastEvent), state };
+  }
+
+  function resolveBenefit(state, playerId, rng = Math.random) {
+    if (!state || state.phase !== 'WAIT_BENEFIT' || !state.pendingBenefit) return { ok: false, error: 'Tidak ada benefit yang menunggu putaran roda.' };
+    if (playerId !== state.pendingBenefit.playerId || playerId !== state.currentPlayerId) return { ok: false, error: 'Bukan pemain yang mendapat benefit.' };
+    const player = findPlayer(state, playerId);
+    const pawn = player && player.pawns.find((p) => p.id === state.pendingBenefit.pawnId);
+    if (!player || !pawn) return { ok: false, error: 'Bidak benefit tidak ditemukan.' };
+
+    const benefit = BENEFITS[Math.floor(Math.min(0.999999, Math.max(0, rng())) * BENEFITS.length)];
+    pawn.effects = normalizeEffects(pawn.effects);
+    pawn.effects[benefit.id] += 1;
+    player.stats.benefits = (player.stats.benefits || 0) + 1;
+    const pending = clone(state.pendingBenefit);
+    state.pendingBenefit = null;
+    state.lastEvent = {
+      type: 'benefit',
+      playerId: player.id,
+      pawnId: pawn.id,
+      pawnIndex: pawn.index,
+      position: pending.position,
+      benefit: clone(benefit),
+      bonus: state.bonusRolls > 0,
+      bonusRollsRemaining: state.bonusRolls || 0,
+    };
+    resolveTurnAfterAction(state);
+    state.revision += 1;
+    return { ok: true, benefit: clone(benefit), event: clone(state.lastEvent), state };
   }
 
   function scoreBotMove(move) {
@@ -278,6 +479,9 @@
     if (move.isFinish) score += 10000;
     if (move.effect === 'ladder') score += 1200;
     if (move.effect === 'snake') score -= 1200;
+    if (move.effect === 'snake_blocked') score += 350;
+    if (move.capturedCount) score += move.capturedCount * 1000;
+    if (move.benefit) score += 180;
     if (move.isExit) score += 2;
     return score;
   }
@@ -298,6 +502,11 @@
     const state = createGame({ ...options, rng });
     let rolls = 0;
     while (state.phase !== 'GAME_OVER' && rolls < maxRolls) {
+      if (state.phase === 'WAIT_BENEFIT') {
+        const resolved = resolveBenefit(state, state.currentPlayerId, rng);
+        if (!resolved.ok) throw new Error(resolved.error);
+        continue;
+      }
       const rolled = rollDice(state, rng);
       if (!rolled.ok) throw new Error(rolled.error);
       rolls += 1;
@@ -334,19 +543,27 @@
   return {
     COLORS,
     DEFAULT_BOARD,
+    BENEFITS,
+    DEFAULT_BENEFIT_COUNT,
     clone,
     createRng,
     shuffle,
     normalizeBoard,
     validateBoard,
     resolveTile,
+    emptyEffects,
+    normalizeEffects,
+    generateBenefitSquares,
+    normalizeBenefitSquares,
     createGame,
     currentPlayer,
     findPlayer,
     getLegalMoves,
     legalMoveForPawn,
+    capturePreview,
     rollDice,
     applyMove,
+    resolveBenefit,
     chooseBotMove,
     scoreBotMove,
     simulateBotGame,

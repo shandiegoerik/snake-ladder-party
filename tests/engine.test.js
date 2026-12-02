@@ -13,13 +13,15 @@ function rngFrom(values) {
   };
 }
 
-function makeGame(mode = 'simple', pawnCount = 2, playerCount = 2) {
+function makeGame(mode = 'simple', pawnCount = 2, playerCount = 2, options = {}) {
   return engine.createGame({
     mode,
     pawnCount,
     playerCount,
     shuffleOrder: false,
+    benefitSquares: [],
     players: Array.from({ length: playerCount }, (_, i) => ({ id: `p${i + 1}`, name: `P${i + 1}`, isBot: true })),
+    ...options,
   });
 }
 
@@ -30,7 +32,7 @@ test('board MVP valid and endpoints are not starts', () => {
   assert.equal(engine.resolveTile(98).position, 76);
 });
 
-test('Simple exits base with every dice value and has no bonus turn', () => {
+test('Simple exits base with every dice value and dice 6 grants one extra roll', () => {
   for (let dice = 1; dice <= 6; dice += 1) {
     const game = makeGame('simple', 1);
     const rolled = engine.rollDice(game, rngFrom([dice]));
@@ -40,8 +42,9 @@ test('Simple exits base with every dice value and has no bonus turn', () => {
     assert.equal(move.landing, dice);
     const applied = engine.applyMove(game, 'p1', move.pawnId);
     assert.equal(applied.ok, true);
-    assert.equal(game.currentPlayerId, 'p2');
-    assert.equal(applied.event.bonus, false);
+    assert.equal(game.currentPlayerId, dice === 6 ? 'p1' : 'p2');
+    assert.equal(applied.event.bonus, dice === 6);
+    assert.equal(applied.event.bonusRollsEarned, dice === 6 ? 1 : 0);
   }
 });
 
@@ -69,6 +72,92 @@ test('Challenge 6 can move an active pawn instead of exiting', () => {
   const moves = engine.getLegalMoves(game);
   assert.equal(moves.some((m) => m.pawnIndex === 1 && m.landing === 16), true);
   assert.equal(moves.some((m) => m.pawnIndex === 2 && m.landing === 1), true);
+});
+
+test('capture sends opponent pawn to base and grants one extra roll', () => {
+  const game = makeGame('simple', 1);
+  game.players[0].pawns[0].position = 10;
+  game.players[1].pawns[0].position = 13;
+  engine.rollDice(game, rngFrom([3]));
+  const move = engine.getLegalMoves(game)[0];
+  assert.equal(move.capturedCount, 1);
+  const applied = engine.applyMove(game, 'p1', move.pawnId);
+  assert.equal(applied.ok, true);
+  assert.equal(game.players[1].pawns[0].position, 0);
+  assert.equal(game.players[0].stats.captures, 1);
+  assert.equal(game.players[1].stats.captured, 1);
+  assert.equal(applied.event.bonusRollsEarned, 1);
+  assert.equal(game.currentPlayerId, 'p1');
+});
+
+test('shield benefit prevents capture return to base and is consumed', () => {
+  const game = makeGame('simple', 1);
+  game.players[0].pawns[0].position = 10;
+  game.players[1].pawns[0].position = 13;
+  game.players[1].pawns[0].effects.shield = 1;
+  engine.rollDice(game, rngFrom([3]));
+  const move = engine.getLegalMoves(game)[0];
+  assert.equal(move.capturedCount, 0);
+  assert.equal(move.shieldedCount, 1);
+  const applied = engine.applyMove(game, 'p1', move.pawnId);
+  assert.equal(applied.ok, true);
+  assert.equal(game.players[1].pawns[0].position, 13);
+  assert.equal(game.players[1].pawns[0].effects.shield, 0);
+  assert.equal(applied.event.bonusRollsEarned, 0);
+  assert.equal(game.currentPlayerId, 'p2');
+});
+
+test('benefit squares are scattered randomly and avoid snake/ladder starts and ends', () => {
+  const generated = engine.generateBenefitSquares(engine.DEFAULT_BOARD, engine.createRng(42), 8);
+  assert.equal(generated.length, 8);
+  assert.equal(new Set(generated).size, 8);
+  const forbidden = new Set([1, 100, 3, 8, 20, 39, 56, 71, 98, 87, 64, 47, 31, 22, 30, 41, 60, 79, 92, 76, 53, 36, 26, 14]);
+  assert.equal(generated.some((square) => forbidden.has(square)), false);
+  assert.deepEqual(engine.normalizeBenefitSquares([10, 3, 22, 10, 100, 99], engine.DEFAULT_BOARD), [10, 99]);
+});
+
+test('landing on benefit square waits for wheel spin and applies the spun benefit', () => {
+  const game = makeGame('simple', 1, 2, { benefitSquares: [10] });
+  game.players[0].pawns[0].position = 7;
+  engine.rollDice(game, rngFrom([3]));
+  const move = engine.getLegalMoves(game)[0];
+  assert.equal(move.benefit, true);
+  const applied = engine.applyMove(game, 'p1', move.pawnId);
+  assert.equal(applied.ok, true);
+  assert.equal(game.phase, 'WAIT_BENEFIT');
+  assert.equal(game.pendingBenefit.position, 10);
+  const resolved = engine.resolveBenefit(game, 'p1', () => 0);
+  assert.equal(resolved.ok, true);
+  assert.equal(resolved.benefit.id, 'shield');
+  assert.equal(game.players[0].pawns[0].effects.shield, 1);
+  assert.equal(game.phase, 'WAIT_ROLL');
+  assert.equal(game.currentPlayerId, 'p2');
+});
+
+test('ladder lock and snake shield benefits block one ladder climb or snake drop', () => {
+  const ladderGame = makeGame('simple', 1);
+  ladderGame.players[0].pawns[0].position = 17;
+  ladderGame.players[0].pawns[0].effects.ladderLock = 1;
+  engine.rollDice(ladderGame, rngFrom([3]));
+  let move = engine.getLegalMoves(ladderGame)[0];
+  assert.equal(move.effect, 'ladder_blocked');
+  assert.equal(move.resolvedTo, 20);
+  engine.applyMove(ladderGame, 'p1', move.pawnId);
+  assert.equal(ladderGame.players[0].pawns[0].position, 20);
+  assert.equal(ladderGame.players[0].pawns[0].effects.ladderLock, 0);
+  assert.equal(ladderGame.players[0].stats.ladders, 0);
+
+  const snakeGame = makeGame('simple', 1);
+  snakeGame.players[0].pawns[0].position = 95;
+  snakeGame.players[0].pawns[0].effects.snakeShield = 1;
+  engine.rollDice(snakeGame, rngFrom([3]));
+  move = engine.getLegalMoves(snakeGame)[0];
+  assert.equal(move.effect, 'snake_blocked');
+  assert.equal(move.resolvedTo, 98);
+  engine.applyMove(snakeGame, 'p1', move.pawnId);
+  assert.equal(snakeGame.players[0].pawns[0].position, 98);
+  assert.equal(snakeGame.players[0].pawns[0].effects.snakeShield, 0);
+  assert.equal(snakeGame.players[0].stats.snakes, 0);
 });
 
 test('exact finish only: overshoot is invalid and no-move turn is processed', () => {
@@ -114,7 +203,7 @@ test('win requires all pawns finished', () => {
   assert.equal(game.winnerId, 'p1');
 });
 
-test('bot prefers finish, ladder, and avoids snake when possible', () => {
+test('bot prefers finish, ladder, capture, and avoids snake when possible', () => {
   const finishGame = makeGame('simple', 2);
   finishGame.players[0].pawns[0].position = 99;
   finishGame.players[0].pawns[1].position = 10;
@@ -132,6 +221,13 @@ test('bot prefers finish, ladder, and avoids snake when possible', () => {
   snakeGame.players[0].pawns[1].position = 0; // exit to 1
   engine.rollDice(snakeGame, rngFrom([6]));
   assert.equal(engine.chooseBotMove(snakeGame).pawnIndex, 2);
+
+  const captureGame = makeGame('simple', 2);
+  captureGame.players[0].pawns[0].position = 10; // +3 -> 13 captures p2
+  captureGame.players[0].pawns[1].position = 50; // +3 -> 53
+  captureGame.players[1].pawns[0].position = 13;
+  engine.rollDice(captureGame, rngFrom([3]));
+  assert.equal(engine.chooseBotMove(captureGame).pawnIndex, 1);
 });
 
 test('all player/pawn/mode combinations can be created and simulated by bots', () => {

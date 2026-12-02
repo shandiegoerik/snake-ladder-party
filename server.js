@@ -417,6 +417,22 @@ function createGameServer(options = {}) {
       return undefined;
     });
 
+    socket.on('game:benefit', (payload = {}, callback) => {
+      if (isRateLimited(socket, 'benefit')) return ackError(callback, 'Terlalu cepat.');
+      const { room, player } = findSocketPlayer(socket);
+      if (!room || !player || !room.game) return ackError(callback, 'Pertandingan belum mulai.');
+      if (room.game.currentPlayerId !== player.id) return ackError(callback, 'Bukan giliranmu.');
+      if (payload.revision !== undefined && payload.revision !== room.game.revision) return ackError(callback, 'State sudah berubah. Tunggu sinkronisasi.');
+      const result = engine.resolveBenefit(room.game, player.id);
+      if (!result.ok) return ackError(callback, result.error);
+      markRate(socket, 'benefit');
+      persist(room);
+      emitRoom(room);
+      emitGame(room);
+      if (typeof callback === 'function') callback({ ok: true, ...gamePayload(room) });
+      return undefined;
+    });
+
     socket.on('game:rematch', (_payload = {}, callback) => {
       const { room, player } = findSocketPlayer(socket);
       if (!room || !player) return ackError(callback, 'Belum masuk room.');

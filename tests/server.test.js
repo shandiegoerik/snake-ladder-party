@@ -62,8 +62,15 @@ test('private room syncs authoritative state, rejects stale revision, and reconn
       revision: rolled.game.revision,
     });
     assert.equal(moved.ok, true);
-    assert.equal(moved.game.phase, 'WAIT_ROLL');
-    assert.notEqual(moved.game.currentPlayerId, currentId);
+    let finalGame = moved.game;
+    if (finalGame.phase === 'WAIT_BENEFIT') {
+      const benefit = await emit(currentSocket, 'game:benefit', { revision: finalGame.revision });
+      assert.equal(benefit.ok, true);
+      finalGame = benefit.game;
+    }
+    assert.equal(finalGame.phase, 'WAIT_ROLL');
+    if ((rolled.game.lastDice || rolled.game.dice) === 6) assert.equal(finalGame.currentPlayerId, currentId);
+    else assert.notEqual(finalGame.currentPlayerId, currentId);
 
     guest.disconnect();
     const guest2 = connect(url);
@@ -73,7 +80,7 @@ test('private room syncs authoritative state, rejects stale revision, and reconn
       assert.equal(reconnected.ok, true);
       assert.equal(reconnected.playerId, joined.playerId);
       assert.equal(reconnected.room.players.length, 2);
-      assert.equal(reconnected.game.revision, moved.game.revision);
+      assert.equal(reconnected.game.revision, finalGame.revision);
     } finally {
       guest2.disconnect();
     }
