@@ -36,9 +36,15 @@
       icon: '🐍',
       description: 'Saat bidak ini mendapat ular, bidak tidak bisa turun satu kali.',
     }),
+    Object.freeze({
+      id: 'doubleDice',
+      label: 'Dadu ×2',
+      icon: '🎲',
+      description: 'Kocokan dadu berikutnya angkanya dikali 2.',
+    }),
   ]);
 
-  const DEFAULT_BENEFIT_COUNT = 2;
+  const DEFAULT_BENEFIT_COUNT = 4;
 
   function clone(value) {
     if (typeof structuredClone === 'function') return structuredClone(value);
@@ -112,8 +118,8 @@
   function normalizeEffects(effects) {
     const normalized = emptyEffects();
     if (effects && typeof effects === 'object') {
-      for (const benefit of BENEFITS) {
-        normalized[benefit.id] = Math.max(0, Number(effects[benefit.id] || 0));
+      for (const id of Object.keys(normalized)) {
+        normalized[id] = Math.max(0, Number(effects[id] || 0));
       }
     }
     return normalized;
@@ -173,6 +179,7 @@
           position: 0,
           effects: emptyEffects(),
         })),
+        doubleDice: 0,
         stats: { rolls: 0, ladders: 0, snakes: 0, finishes: 0, captures: 0, captured: 0, benefits: 0 },
       };
     });
@@ -192,7 +199,9 @@
       currentPlayerIndex: 0,
       currentPlayerId: players[0].id,
       dice: null,
+      rawDice: null,
       lastDice: null,
+      lastDiceMultiplier: 1,
       phase: 'WAIT_ROLL',
       winnerId: null,
       revision: 0,
@@ -240,14 +249,15 @@
   }
 
   function legalMoveForPawn(state, player, pawn, dice) {
-    if (!player || !pawn || !Number.isInteger(dice) || dice < 1 || dice > 6) return null;
+    if (!player || !pawn || !Number.isInteger(dice) || dice < 1 || dice > 12) return null;
     if (pawn.position >= 100) return null;
+    const rawDice = state && Number.isInteger(state.rawDice) ? state.rawDice : dice;
 
     let landing = null;
     let isExit = false;
     if (pawn.position === 0) {
       if (state.mode === 'challenge') {
-        if (dice !== 6) return null;
+        if (rawDice !== 6) return null;
         landing = 1;
       } else {
         landing = dice;
@@ -311,6 +321,7 @@
 
   function resolveTurnAfterAction(state) {
     state.dice = null;
+    state.rawDice = null;
     state.phase = 'WAIT_ROLL';
     if (!state.bonusRolls || state.bonusRolls <= 0) {
       state.bonusRolls = 0;
@@ -326,22 +337,29 @@
     const usingBonus = Boolean(state.bonusRolls && state.bonusRolls > 0);
     if (usingBonus) state.bonusRolls -= 1;
 
-    const dice = 1 + Math.floor(Math.min(0.999999, Math.max(0, rng())) * 6);
+    const rawDice = 1 + Math.floor(Math.min(0.999999, Math.max(0, rng())) * 6);
+    const diceMultiplier = player.doubleDice > 0 ? 2 : 1;
+    if (diceMultiplier === 2) player.doubleDice -= 1;
+    const dice = rawDice * diceMultiplier;
     state.dice = dice;
-    state.lastDice = dice;
+    state.rawDice = rawDice;
+    state.lastDice = rawDice;
+    state.lastDiceMultiplier = diceMultiplier;
     state.turnCount += 1;
     player.stats.rolls += 1;
     state.phase = 'WAIT_MOVE';
 
     const legalMoves = getLegalMoves(state, player.id, dice);
     if (legalMoves.length === 0) {
-      const bonusRollsEarned = dice === 6 ? 1 : 0;
+      const bonusRollsEarned = rawDice === 6 ? 1 : 0;
       state.bonusRolls = (state.bonusRolls || 0) + bonusRollsEarned;
       const bonus = state.bonusRolls > 0;
       state.lastEvent = {
         type: 'no_moves',
         playerId: player.id,
         dice,
+        rawDice,
+        diceMultiplier,
         bonus,
         bonusRollsEarned,
         bonusRollsRemaining: state.bonusRolls,
@@ -359,6 +377,8 @@
       type: 'rolled',
       playerId: player.id,
       dice,
+      rawDice,
+      diceMultiplier,
       usingBonus,
       bonusRollsRemaining: state.bonusRolls || 0,
       legalPawnIds: legalMoves.map((m) => m.pawnId),
@@ -378,6 +398,7 @@
     if (!move) return { ok: false, error: 'Langkah bidak tidak valid.' };
 
     const dice = state.dice;
+    const rawDice = Number.isInteger(state.rawDice) ? state.rawDice : dice;
     pawn.effects = normalizeEffects(pawn.effects);
     if (move.blockedEffect) pawn.effects[move.blockedEffect] = Math.max(0, pawn.effects[move.blockedEffect] - 1);
     pawn.position = move.resolvedTo;
@@ -411,7 +432,7 @@
     move.shieldedCount = shieldedCount;
 
     const won = player.pawns.every((p) => p.position === 100);
-    const bonusRollsEarned = won ? 0 : (dice === 6 ? 1 : 0) + (capturedCount > 0 ? 1 : 0);
+    const bonusRollsEarned = won ? 0 : (rawDice === 6 ? 1 : 0) + (capturedCount > 0 ? 1 : 0);
     state.bonusRolls = (state.bonusRolls || 0) + bonusRollsEarned;
     const benefitPending = !won && move.benefit;
     state.lastMove = clone(move);
@@ -420,6 +441,8 @@
       playerId: player.id,
       pawnId: pawn.id,
       dice,
+      rawDice,
+      diceMultiplier: state.lastDiceMultiplier || 1,
       move: clone(move),
       captures: clone(captures),
       capturedCount,
@@ -454,8 +477,12 @@
     if (!player || !pawn) return { ok: false, error: 'Bidak benefit tidak ditemukan.' };
 
     const benefit = BENEFITS[Math.floor(Math.min(0.999999, Math.max(0, rng())) * BENEFITS.length)];
-    pawn.effects = normalizeEffects(pawn.effects);
-    pawn.effects[benefit.id] += 1;
+    if (benefit.id === 'doubleDice') {
+      player.doubleDice = (player.doubleDice || 0) + 1;
+    } else {
+      pawn.effects = normalizeEffects(pawn.effects);
+      pawn.effects[benefit.id] += 1;
+    }
     player.stats.benefits = (player.stats.benefits || 0) + 1;
     const pending = clone(state.pendingBenefit);
     state.pendingBenefit = null;

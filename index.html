@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="app-shell">
@@ -248,7 +248,7 @@
           <li>Ular dan tangga hanya aktif jika bidak mendarat tepat di titik awalnya.</li>
           <li>Jika bidak mendarat di kotak bidak lawan, bidak lawan kembali ke base dan penabrak mendapat satu kocokan tambahan.</li>
           <li>Kotak benefit tersebar acak di papan. Mendarat tepat di kotak benefit membuat pemain memutar roda benefit untuk bidak tersebut.</li>
-          <li>Benefit roda: Perisai Anti-Tabrak, Kunci Tangga (tidak bisa naik satu kali), dan Anti-Ular (tidak bisa turun satu kali).</li>
+          <li>Benefit roda: Perisai Anti-Tabrak, Kunci Tangga (tidak bisa naik satu kali), Anti-Ular (tidak bisa turun satu kali), dan Dadu ×2 (kocokan berikutnya angkanya dikali 2).</li>
           <li>Pemenang adalah pemain pertama yang semua bidaknya mencapai kotak 100.</li>
         </ul>
       </div>
@@ -268,6 +268,7 @@
           <span class="wheel-label wheel-shield">🛡<small>Anti-Tabrak</small></span>
           <span class="wheel-label wheel-ladder">🔒<small>Kunci Tangga</small></span>
           <span class="wheel-label wheel-snake">🐍<small>Anti-Ular</small></span>
+          <span class="wheel-label wheel-double">🎲<small>Dadu ×2</small></span>
         </div>
       </div>
       <p class="benefit-result" id="benefitResult">Siap memutar…</p>
@@ -277,7 +278,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="engine.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="engine.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

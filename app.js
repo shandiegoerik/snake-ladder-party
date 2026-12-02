@@ -362,7 +362,7 @@ function renderDestinations(legalMoves = []) {
   }
 }
 
-function renderDice(face) {
+function renderDice(face, multiplier = 1) {
   const box = $('#diceBox');
   box.innerHTML = '';
   const positions = {
@@ -380,7 +380,13 @@ function renderDice(face) {
     pip.style.top = `${y}%`;
     box.appendChild(pip);
   }
-  box.setAttribute('aria-label', `Dadu menunjukkan ${face}`);
+  if (multiplier === 2) {
+    const badge = document.createElement('span');
+    badge.className = 'dice-multiplier';
+    badge.textContent = '×2';
+    box.appendChild(badge);
+  }
+  box.setAttribute('aria-label', multiplier === 2 ? `Dadu menunjukkan ${face} dikali 2 menjadi ${face * 2}` : `Dadu menunjukkan ${face}`);
 }
 
 async function animateDice(finalFace) {
@@ -479,7 +485,7 @@ async function animateBenefitResult(benefit) {
   openModal('benefitModal');
   $('#benefitResult').textContent = 'Roda berputar…';
   $('#spinBenefitButton').disabled = true;
-  const centers = { shield: 0, ladderLock: 120, snakeShield: 240 };
+  const centers = { shield: 0, ladderLock: 90, snakeShield: 180, doubleDice: 270 };
   const center = centers[meta.id] || 0;
   const current = ((benefitWheelRotation % 360) + 360) % 360;
   const adjustment = ((360 - center - current) % 360 + 360) % 360;
@@ -548,6 +554,7 @@ function gameMessage(game, legalMoves) {
   }
   if (event.type === 'benefit' && event.benefit) {
     const meta = benefitMeta(event.benefit.id);
+    if (event.benefit.id === 'doubleDice') return `${meta.icon} ${meta.label} aktif untuk kocokan berikutnya.${event.bonus ? ' Kocokan tambahan!' : ''}`;
     return `${meta.icon} ${meta.label} aktif untuk Bidak ${event.pawnIndex}.${event.bonus ? ' Kocokan tambahan!' : ''}`;
   }
   if (game.phase === 'WAIT_MOVE') {
@@ -564,7 +571,7 @@ function gameMessage(game, legalMoves) {
     if (move && move.effect === 'snake') return `Turun ular! ${move.effectFrom} → ${move.effectTo}.`;
     if (move && move.effect === 'ladder_blocked') return 'Kunci Tangga aktif. Bidak tidak bisa naik.';
     if (move && move.effect === 'snake_blocked') return 'Anti-Ular aktif. Bidak tidak bisa turun.';
-    if (event.bonus) return event.dice === 6 ? 'Angka 6. Kocokan tambahan!' : 'Kocokan tambahan!';
+    if (event.bonus) return event.rawDice === 6 ? 'Angka 6. Kocokan tambahan!' : 'Kocokan tambahan!';
   }
   if (game.mode === 'challenge' && current && current.pawns.every((p) => p.position === 0 || p.position === 100)) {
     return 'Butuh angka 6 untuk keluar base.';
@@ -586,7 +593,7 @@ function renderPlayers(game, legalMoves) {
       <article class="player-card ${player.id === game.currentPlayerId && game.phase !== 'GAME_OVER' ? 'is-active' : ''}">
         <div class="player-card-head">
           <span class="player-identity"><span class="color-dot" style="background:${player.color}"></span><strong>${escapeHtml(player.name)}${player.isBot ? ' 🤖' : ''}</strong></span>
-          <span class="finish-count">${progress.label} finish</span>
+          <span class="finish-count">${progress.label} finish${player.doubleDice ? ` · 🎲×2${player.doubleDice > 1 ? ` (${player.doubleDice})` : ''}` : ''}</span>
         </div>
         <div class="pawn-chips">${chips}</div>
       </article>`;
@@ -610,7 +617,7 @@ function renderControls(game, legalMoves) {
   $('#gameModeLabel').textContent = `${game.mode === 'challenge' ? 'Challenge' : 'Simple'} Mode${isOnlineGame() ? ` · Room ${online.code}` : ''}`;
   $('#turnText').textContent = game.phase === 'GAME_OVER' ? 'Selesai' : current ? current.name : '-';
   $('#gameMessage').textContent = gameMessage(game, legalMoves);
-  renderDice(game.dice || game.lastDice || 1);
+  renderDice(game.lastDice || game.dice || 1, game.lastDiceMultiplier || 1);
 
   const rollButton = $('#rollButton');
   rollButton.disabled = !canCurrentHumanRoll();

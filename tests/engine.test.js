@@ -108,9 +108,9 @@ test('shield benefit prevents capture return to base and is consumed', () => {
 });
 
 test('benefit squares are scattered randomly and avoid snake/ladder starts and ends', () => {
-  assert.equal(engine.DEFAULT_BENEFIT_COUNT, 2);
+  assert.equal(engine.DEFAULT_BENEFIT_COUNT, 4);
   const defaultGame = engine.createGame({ mode: 'simple', playerCount: 2, pawnCount: 1, shuffleOrder: false, rng: engine.createRng(7) });
-  assert.equal(defaultGame.benefitSquares.length, 2);
+  assert.equal(defaultGame.benefitSquares.length, 4);
   const generated = engine.generateBenefitSquares(engine.DEFAULT_BOARD, engine.createRng(42), 8);
   assert.equal(generated.length, 8);
   assert.equal(new Set(generated).size, 8);
@@ -135,6 +135,36 @@ test('landing on benefit square waits for wheel spin and applies the spun benefi
   assert.equal(game.players[0].pawns[0].effects.shield, 1);
   assert.equal(game.phase, 'WAIT_ROLL');
   assert.equal(game.currentPlayerId, 'p2');
+});
+
+test('double dice benefit multiplies the next roll once', () => {
+  const game = makeGame('simple', 1, 2, { benefitSquares: [10] });
+  game.players[0].pawns[0].position = 7;
+  engine.rollDice(game, rngFrom([3]));
+  engine.applyMove(game, 'p1', engine.getLegalMoves(game)[0].pawnId);
+  assert.equal(game.phase, 'WAIT_BENEFIT');
+  const resolved = engine.resolveBenefit(game, 'p1', () => 0.99);
+  assert.equal(resolved.benefit.id, 'doubleDice');
+  assert.equal(game.players[0].doubleDice, 1);
+  assert.equal(game.currentPlayerId, 'p2');
+
+  engine.rollDice(game, rngFrom([1]));
+  engine.applyMove(game, 'p2', engine.getLegalMoves(game)[0].pawnId);
+  assert.equal(game.currentPlayerId, 'p1');
+  const rolled = engine.rollDice(game, rngFrom([4]));
+  assert.equal(rolled.event.rawDice, 4);
+  assert.equal(rolled.event.dice, 8);
+  assert.equal(rolled.event.diceMultiplier, 2);
+  assert.equal(game.players[0].doubleDice, 0);
+  assert.equal(engine.getLegalMoves(game)[0].landing, 18);
+
+  const challengeGame = makeGame('challenge', 1);
+  challengeGame.players[0].doubleDice = 1;
+  engine.rollDice(challengeGame, rngFrom([3]));
+  assert.equal(challengeGame.lastEvent.type, 'no_moves');
+  assert.equal(challengeGame.lastEvent.dice, 6);
+  assert.equal(challengeGame.lastEvent.rawDice, 3);
+  assert.equal(challengeGame.currentPlayerId, 'p2');
 });
 
 test('ladder lock and snake shield benefits block one ladder climb or snake drop', () => {
