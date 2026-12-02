@@ -143,7 +143,7 @@ test('double dice benefit multiplies the next roll once', () => {
   engine.rollDice(game, rngFrom([3]));
   engine.applyMove(game, 'p1', engine.getLegalMoves(game)[0].pawnId);
   assert.equal(game.phase, 'WAIT_BENEFIT');
-  const resolved = engine.resolveBenefit(game, 'p1', () => 0.99);
+  const resolved = engine.resolveBenefit(game, 'p1', () => 0.7);
   assert.equal(resolved.benefit.id, 'doubleDice');
   assert.equal(game.players[0].doubleDice, 1);
   assert.equal(game.currentPlayerId, 'p2');
@@ -165,6 +165,34 @@ test('double dice benefit multiplies the next roll once', () => {
   assert.equal(challengeGame.lastEvent.dice, 6);
   assert.equal(challengeGame.lastEvent.rawDice, 3);
   assert.equal(challengeGame.currentPlayerId, 'p2');
+});
+
+test('backward benefit makes the next roll move backward once', () => {
+  const game = makeGame('simple', 1, 2, { benefitSquares: [10] });
+  game.players[0].pawns[0].position = 7;
+  engine.rollDice(game, rngFrom([3]));
+  engine.applyMove(game, 'p1', engine.getLegalMoves(game)[0].pawnId);
+  const resolved = engine.resolveBenefit(game, 'p1', () => 0.99);
+  assert.equal(resolved.benefit.id, 'backwardDice');
+  assert.equal(game.players[0].backwardDice, 1);
+
+  engine.rollDice(game, rngFrom([1]));
+  engine.applyMove(game, 'p2', engine.getLegalMoves(game)[0].pawnId);
+  const rolled = engine.rollDice(game, rngFrom([3]));
+  assert.equal(rolled.event.diceDirection, -1);
+  assert.equal(game.players[0].backwardDice, 0);
+  const move = engine.getLegalMoves(game)[0];
+  assert.equal(move.direction, -1);
+  assert.equal(move.landing, 7);
+  assert.deepEqual(move.path, [9, 8, 7]);
+  engine.applyMove(game, 'p1', move.pawnId);
+  assert.equal(game.players[0].pawns[0].position, 7);
+
+  const clampGame = makeGame('simple', 1);
+  clampGame.players[0].pawns[0].position = 5;
+  clampGame.players[0].backwardDice = 1;
+  engine.rollDice(clampGame, rngFrom([6]));
+  assert.equal(engine.getLegalMoves(clampGame)[0].landing, 0);
 });
 
 test('ladder lock and snake shield benefits block one ladder climb or snake drop', () => {

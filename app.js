@@ -362,7 +362,7 @@ function renderDestinations(legalMoves = []) {
   }
 }
 
-function renderDice(face, multiplier = 1) {
+function renderDice(face, multiplier = 1, direction = 1) {
   const box = $('#diceBox');
   box.innerHTML = '';
   const positions = {
@@ -380,13 +380,13 @@ function renderDice(face, multiplier = 1) {
     pip.style.top = `${y}%`;
     box.appendChild(pip);
   }
-  if (multiplier === 2) {
+  if (multiplier === 2 || direction === -1) {
     const badge = document.createElement('span');
     badge.className = 'dice-multiplier';
-    badge.textContent = '×2';
+    badge.textContent = `${multiplier === 2 ? '×2' : ''}${direction === -1 ? ' ↩' : ''}`.trim();
     box.appendChild(badge);
   }
-  box.setAttribute('aria-label', multiplier === 2 ? `Dadu menunjukkan ${face} dikali 2 menjadi ${face * 2}` : `Dadu menunjukkan ${face}`);
+  box.setAttribute('aria-label', `Dadu menunjukkan ${face}${multiplier === 2 ? ` dikali 2 menjadi ${face * 2}` : ''}${direction === -1 ? ', bergerak mundur' : ''}`);
 }
 
 async function animateDice(finalFace) {
@@ -485,7 +485,7 @@ async function animateBenefitResult(benefit) {
   openModal('benefitModal');
   $('#benefitResult').textContent = 'Roda berputar…';
   $('#spinBenefitButton').disabled = true;
-  const centers = { shield: 0, ladderLock: 90, snakeShield: 180, doubleDice: 270 };
+  const centers = { shield: 0, ladderLock: 72, snakeShield: 144, doubleDice: 216, backwardDice: 288 };
   const center = centers[meta.id] || 0;
   const current = ((benefitWheelRotation % 360) + 360) % 360;
   const adjustment = ((360 - center - current) % 360 + 360) % 360;
@@ -530,6 +530,7 @@ function movePreview(move) {
   else if (move.effect === 'snake') parts.push(`Ular ke ${move.resolvedTo}`);
   else if (move.effect === 'ladder_blocked') parts.push('Kunci Tangga: tidak naik');
   else if (move.effect === 'snake_blocked') parts.push('Anti-Ular: tidak turun');
+  if (move.direction === -1) parts.push('Mundur');
   if (move.capturedCount) parts.push(`Tabrak ${move.capturedCount} bidak`);
   if (move.shieldedCount) parts.push('Perisai lawan');
   if (move.benefit) parts.push('Kotak benefit ★');
@@ -555,6 +556,7 @@ function gameMessage(game, legalMoves) {
   if (event.type === 'benefit' && event.benefit) {
     const meta = benefitMeta(event.benefit.id);
     if (event.benefit.id === 'doubleDice') return `${meta.icon} ${meta.label} aktif untuk kocokan berikutnya.${event.bonus ? ' Kocokan tambahan!' : ''}`;
+    if (event.benefit.id === 'backwardDice') return `${meta.icon} ${meta.label} aktif: kocokan berikutnya bergerak mundur.${event.bonus ? ' Kocokan tambahan!' : ''}`;
     return `${meta.icon} ${meta.label} aktif untuk Bidak ${event.pawnIndex}.${event.bonus ? ' Kocokan tambahan!' : ''}`;
   }
   if (game.phase === 'WAIT_MOVE') {
@@ -567,6 +569,7 @@ function gameMessage(game, legalMoves) {
     if (move && move.isFinish) return 'Finish! Satu bidak mencapai kotak 100.';
     if (event.capturedCount) return `Menabrak lawan! ${event.capturedCount} bidak lawan kembali ke base. Kocokan tambahan!`;
     if (event.shieldedCount) return 'Perisai Anti-Tabrak aktif! Bidak lawan tidak kembali ke base.';
+    if (move && move.direction === -1) return `Mundur ${event.dice} langkah ke ${move.resolvedTo === 0 ? 'base' : move.resolvedTo}.`;
     if (move && move.effect === 'ladder') return `Naik tangga! ${move.effectFrom} → ${move.effectTo}.`;
     if (move && move.effect === 'snake') return `Turun ular! ${move.effectFrom} → ${move.effectTo}.`;
     if (move && move.effect === 'ladder_blocked') return 'Kunci Tangga aktif. Bidak tidak bisa naik.';
@@ -593,7 +596,7 @@ function renderPlayers(game, legalMoves) {
       <article class="player-card ${player.id === game.currentPlayerId && game.phase !== 'GAME_OVER' ? 'is-active' : ''}">
         <div class="player-card-head">
           <span class="player-identity"><span class="color-dot" style="background:${player.color}"></span><strong>${escapeHtml(player.name)}${player.isBot ? ' 🤖' : ''}</strong></span>
-          <span class="finish-count">${progress.label} finish${player.doubleDice ? ` · 🎲×2${player.doubleDice > 1 ? ` (${player.doubleDice})` : ''}` : ''}</span>
+          <span class="finish-count">${progress.label} finish${player.doubleDice ? ` · 🎲×2${player.doubleDice > 1 ? ` (${player.doubleDice})` : ''}` : ''}${player.backwardDice ? ` · ↩ Mundur${player.backwardDice > 1 ? ` (${player.backwardDice})` : ''}` : ''}</span>
         </div>
         <div class="pawn-chips">${chips}</div>
       </article>`;
@@ -617,7 +620,7 @@ function renderControls(game, legalMoves) {
   $('#gameModeLabel').textContent = `${game.mode === 'challenge' ? 'Challenge' : 'Simple'} Mode${isOnlineGame() ? ` · Room ${online.code}` : ''}`;
   $('#turnText').textContent = game.phase === 'GAME_OVER' ? 'Selesai' : current ? current.name : '-';
   $('#gameMessage').textContent = gameMessage(game, legalMoves);
-  renderDice(game.lastDice || game.dice || 1, game.lastDiceMultiplier || 1);
+  renderDice(game.lastDice || game.dice || 1, game.lastDiceMultiplier || 1, game.lastDiceDirection || 1);
 
   const rollButton = $('#rollButton');
   rollButton.disabled = !canCurrentHumanRoll();

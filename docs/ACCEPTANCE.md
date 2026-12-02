@@ -8,7 +8,7 @@ Status implementasi MVP:
 - [x] Angka 6 memberikan satu kocokan tambahan di Simple dan Challenge — tes engine.
 - [x] Tabrakan mengirim bidak lawan kembali ke base dan memberi penabrak satu kocokan tambahan — tes engine.
 - [x] Empat kotak benefit berlogo bintang besar tersebar acak, menghindari titik awal/akhir ular dan tangga; mendarat di kotak benefit menunggu putaran roda — tes engine.
-- [x] Benefit roda bekerja: Perisai Anti-Tabrak mencegah kembali ke base, Kunci Tangga mencegah naik satu kali, Anti-Ular mencegah turun satu kali, Dadu ×2 mengalikan kocokan berikutnya satu kali — tes engine.
+- [x] Benefit roda bekerja: Perisai Anti-Tabrak mencegah kembali ke base, Kunci Tangga mencegah naik satu kali, Anti-Ular mencegah turun satu kali, Dadu ×2 mengalikan kocokan berikutnya satu kali, Mundur membuat kocokan berikutnya bergerak mundur satu kali — tes engine.
 - [x] Pemain tidak dapat memilih bidak lawan, bidak finish, atau langkah yang melebihi 100 — engine hanya mengembalikan legal moves pemain aktif; server menolak giliran/revision salah.
 - [x] Tidak ada langkah valid: giliran diproses sesuai aturan — engine `no_moves`, bonus angka 6 tetap berlaku.
 - [x] Ular/tangga hanya aktif saat mendarat tepat — tes engine.

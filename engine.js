@@ -42,6 +42,12 @@
       icon: '🎲',
       description: 'Kocokan dadu berikutnya angkanya dikali 2.',
     }),
+    Object.freeze({
+      id: 'backwardDice',
+      label: 'Mundur',
+      icon: '↩',
+      description: 'Kocokan berikutnya bidak bergerak mundur sesuai angka dadu.',
+    }),
   ]);
 
   const DEFAULT_BENEFIT_COUNT = 4;
@@ -180,6 +186,7 @@
           effects: emptyEffects(),
         })),
         doubleDice: 0,
+        backwardDice: 0,
         stats: { rolls: 0, ladders: 0, snakes: 0, finishes: 0, captures: 0, captured: 0, benefits: 0 },
       };
     });
@@ -202,6 +209,8 @@
       rawDice: null,
       lastDice: null,
       lastDiceMultiplier: 1,
+      diceDirection: 1,
+      lastDiceDirection: 1,
       phase: 'WAIT_ROLL',
       winnerId: null,
       revision: 0,
@@ -222,7 +231,8 @@
     return state.players.find((p) => p.id === playerId) || null;
   }
 
-  function pathForMove(from, landing) {
+  function pathForMove(from, landing, direction = 1) {
+    if (direction < 0) return Array.from({ length: from - landing }, (_, i) => from - i - 1);
     if (from === 0) return Array.from({ length: landing }, (_, i) => i + 1);
     return Array.from({ length: landing - from }, (_, i) => from + i + 1);
   }
@@ -252,10 +262,14 @@
     if (!player || !pawn || !Number.isInteger(dice) || dice < 1 || dice > 12) return null;
     if (pawn.position >= 100) return null;
     const rawDice = state && Number.isInteger(state.rawDice) ? state.rawDice : dice;
+    const direction = state && state.diceDirection === -1 ? -1 : 1;
 
     let landing = null;
     let isExit = false;
-    if (pawn.position === 0) {
+    if (direction < 0) {
+      if (pawn.position === 0) return null;
+      landing = Math.max(0, pawn.position - dice);
+    } else if (pawn.position === 0) {
       if (state.mode === 'challenge') {
         if (rawDice !== 6) return null;
         landing = 1;
@@ -268,7 +282,7 @@
       if (landing > 100) return null;
     }
 
-    const tile = resolveTile(landing, state.board);
+    const tile = landing > 0 ? resolveTile(landing, state.board) : { position: 0, effect: null, from: 0, to: 0 };
     const effects = normalizeEffects(pawn.effects);
     let resolvedTo = tile.position;
     let effect = tile.effect;
@@ -292,6 +306,7 @@
       pawnIndex: pawn.index,
       from: pawn.position,
       landing,
+      direction,
       resolvedTo,
       effect,
       effectFrom: tile.effect ? tile.from : null,
@@ -303,7 +318,7 @@
       benefit,
       isExit,
       isFinish: resolvedTo === 100,
-      path: pathForMove(pawn.position, landing),
+      path: pathForMove(pawn.position, landing, direction),
     };
   }
 
@@ -322,6 +337,7 @@
   function resolveTurnAfterAction(state) {
     state.dice = null;
     state.rawDice = null;
+    state.diceDirection = 1;
     state.phase = 'WAIT_ROLL';
     if (!state.bonusRolls || state.bonusRolls <= 0) {
       state.bonusRolls = 0;
@@ -340,11 +356,15 @@
     const rawDice = 1 + Math.floor(Math.min(0.999999, Math.max(0, rng())) * 6);
     const diceMultiplier = player.doubleDice > 0 ? 2 : 1;
     if (diceMultiplier === 2) player.doubleDice -= 1;
+    const diceDirection = player.backwardDice > 0 ? -1 : 1;
+    if (diceDirection === -1) player.backwardDice -= 1;
     const dice = rawDice * diceMultiplier;
     state.dice = dice;
     state.rawDice = rawDice;
     state.lastDice = rawDice;
     state.lastDiceMultiplier = diceMultiplier;
+    state.diceDirection = diceDirection;
+    state.lastDiceDirection = diceDirection;
     state.turnCount += 1;
     player.stats.rolls += 1;
     state.phase = 'WAIT_MOVE';
@@ -360,13 +380,16 @@
         dice,
         rawDice,
         diceMultiplier,
+        diceDirection,
         bonus,
         bonusRollsEarned,
         bonusRollsRemaining: state.bonusRolls,
         usingBonus,
-        message: state.mode === 'challenge' && player.pawns.every((p) => p.position === 0 || p.position === 100)
-          ? 'Butuh angka 6 untuk keluar base.'
-          : 'Tidak ada langkah valid.',
+        message: diceDirection === -1
+          ? 'Benefit Mundur aktif, tetapi tidak ada bidak aktif untuk mundur.'
+          : state.mode === 'challenge' && player.pawns.every((p) => p.position === 0 || p.position === 100)
+            ? 'Butuh angka 6 untuk keluar base.'
+            : 'Tidak ada langkah valid.',
       };
       resolveTurnAfterAction(state);
       state.revision += 1;
@@ -379,6 +402,7 @@
       dice,
       rawDice,
       diceMultiplier,
+      diceDirection,
       usingBonus,
       bonusRollsRemaining: state.bonusRolls || 0,
       legalPawnIds: legalMoves.map((m) => m.pawnId),
@@ -443,6 +467,7 @@
       dice,
       rawDice,
       diceMultiplier: state.lastDiceMultiplier || 1,
+      diceDirection: move.direction || 1,
       move: clone(move),
       captures: clone(captures),
       capturedCount,
@@ -479,6 +504,8 @@
     const benefit = BENEFITS[Math.floor(Math.min(0.999999, Math.max(0, rng())) * BENEFITS.length)];
     if (benefit.id === 'doubleDice') {
       player.doubleDice = (player.doubleDice || 0) + 1;
+    } else if (benefit.id === 'backwardDice') {
+      player.backwardDice = (player.backwardDice || 0) + 1;
     } else {
       pawn.effects = normalizeEffects(pawn.effects);
       pawn.effects[benefit.id] += 1;

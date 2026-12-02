@@ -677,7 +677,7 @@ h1 span { color: var(--accent); }
   height: 100%;
   border-radius: 50%;
   border: 10px solid #F7F3E8;
-  background: conic-gradient(from -45deg, #4389E9 0deg 90deg, #E7AD31 90deg 180deg, #39A66B 180deg 270deg, #E65355 270deg 360deg);
+  background: conic-gradient(from -36deg, #4389E9 0deg 72deg, #E7AD31 72deg 144deg, #39A66B 144deg 216deg, #E65355 216deg 288deg, #7C5CBF 288deg 360deg);
   box-shadow: var(--shadow), inset 0 0 0 6px rgba(19,46,54,0.18);
   transition: transform 1.6s cubic-bezier(.12,.8,.16,1);
 }
@@ -700,10 +700,11 @@ h1 span { color: var(--accent); }
   text-shadow: 0 2px 5px rgba(0,0,0,0.35);
 }
 .wheel-label small { font-size: 0.62rem; letter-spacing: 0.02em; }
-.wheel-shield { top: 11%; left: 50%; transform: translateX(-50%); }
-.wheel-ladder { top: 50%; right: 7%; transform: translateY(-50%); }
-.wheel-snake { bottom: 11%; left: 50%; transform: translateX(-50%); }
-.wheel-double { top: 50%; left: 7%; transform: translateY(-50%); }
+.wheel-shield { top: 9%; left: 50%; transform: translateX(-50%); }
+.wheel-ladder { top: 34%; right: 6%; }
+.wheel-snake { bottom: 12%; right: 20%; }
+.wheel-double { bottom: 12%; left: 20%; }
+.wheel-backward { top: 34%; left: 6%; }
 .benefit-result {
   min-height: 48px;
   margin: 0;
