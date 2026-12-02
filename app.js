@@ -626,7 +626,7 @@ function renderBaseTray(game) {
 function renderControls(game, legalMoves) {
   const current = E.currentPlayer(game);
   $('#gameModeLabel').textContent = `Mode: ${game.mode === 'challenge' ? 'Challenge' : 'Simple'}${isOnlineGame() ? ` · Room ${online.code}` : ''}`;
-  $('#gameSetupLabel').textContent = `Pemain: ${game.players.length} | Bidak per Pemain: ${game.pawnCount}`;
+  $('#gameSetupLabel').textContent = `Pemain: ${game.players.length} | Bidak per Pemain: ${game.players[0] ? game.players[0].pawns.length : 0}`;
   $('#turnText').textContent = game.phase === 'GAME_OVER' ? 'Selesai' : current ? current.name : '-';
   $('#gameMessage').textContent = gameMessage(game, legalMoves);
   renderDice(game.lastDice || game.dice || 1, game.lastDiceMultiplier || 1, game.lastDiceDirection || 1);
