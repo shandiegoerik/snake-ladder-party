@@ -422,6 +422,7 @@ h1 span { color: var(--accent); }
 }
 
 .room-code-card span { color: #5E554A; font-weight: 600; }
+.room-code-card .small-button { border-color: rgba(38,50,56,0.22); background: rgba(38,50,56,0.06); color: #263238; }
 .room-code-card strong { font-family: Fredoka, Nunito, sans-serif; font-size: clamp(2rem, 10vw, 3.4rem); letter-spacing: 0.12em; color: #6B3F1D; }
 .room-qr { display: grid; justify-items: center; gap: 6px; margin-top: 14px; }
 .room-qr-code { width: min(210px, 62vw); padding: 10px; border-radius: 18px; background: white; box-shadow: 0 10px 22px rgba(0,0,0,0.18); }
