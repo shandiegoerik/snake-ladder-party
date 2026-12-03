@@ -1,11 +1,11 @@
-const CACHE_NAME = 'snake-ladder-party-v12';
+const CACHE_NAME = 'snake-ladder-party-v13';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=12',
-  './app.js?v=12',
-  './engine.js?v=12',
-  './qrcode.js?v=12',
+  './style.css?v=13',
+  './app.js?v=13',
+  './engine.js?v=13',
+  './qrcode.js?v=13',
   './manifest.webmanifest',
   './icon.svg',
   './favicon.svg',
@@ -26,6 +26,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.pathname.includes('/socket.io/') || url.origin !== self.location.origin) return;
+  const networkFirst = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.webmanifest');
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request).then((response) => {
@@ -35,7 +36,7 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       }).catch(() => cached);
-      return cached || network;
+      return networkFirst ? network : (cached || network);
     }),
   );
 });
