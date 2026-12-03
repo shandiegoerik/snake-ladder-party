@@ -129,8 +129,30 @@ function stopMusic() {
   musicTimer = null;
 }
 
+async function enterLandscapeMode() {
+  if (!window.matchMedia('(pointer: coarse)').matches) return;
+  try {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    }
+  } catch (_) {}
+  try {
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+  } catch (_) {}
+}
+
+function exitLandscapeMode() {
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch (_) {}
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+
 function showView(id) {
   $$('.view').forEach((view) => view.classList.toggle('is-active', view.id === id));
+  document.body.classList.toggle('game-active', id === 'view-game');
+  if (id === 'view-game') enterLandscapeMode();
+  else exitLandscapeMode();
   window.scrollTo({ top: 0, behavior: settings.reducedMotion ? 'auto' : 'smooth' });
 }
 
@@ -908,6 +930,30 @@ function basePath() {
   return location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
 }
 
+function inviteLink(code = online.code) {
+  return `${location.origin}${basePath()}?room=${encodeURIComponent(code || '')}`;
+}
+
+function renderRoomQr(room) {
+  const box = $('#roomQr');
+  const linkEl = $('#roomInviteLink');
+  if (!box || !room) return;
+  const link = inviteLink(room.code);
+  if (linkEl) linkEl.textContent = link;
+  if (typeof window.qrcode !== 'function') {
+    box.textContent = room.code;
+    return;
+  }
+  try {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(link);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true, alt: `QR undangan room ${room.code}`, title: `QR undangan room ${room.code}` });
+  } catch (_) {
+    box.textContent = room.code;
+  }
+}
+
 function loadSocketClient() {
   return new Promise((resolve) => {
     if (window.io) { resolve(true); return; }
@@ -1054,6 +1100,7 @@ function renderLobby() {
   const room = online.room;
   if (!room) return;
   $('#roomCodeText').textContent = room.code;
+  renderRoomQr(room);
   $('#lobbyConfigBadge').textContent = `${room.config.mode === 'challenge' ? 'Challenge' : 'Simple'} · ${room.config.pawnCount} bidak`;
   const slots = Array.from({ length: room.config.playerCount }, (_, index) => room.players[index] || null);
   $('#lobbyPlayers').innerHTML = slots.map((player, index) => {
@@ -1210,7 +1257,7 @@ function bindEvents() {
   $('#copyRoomButton').addEventListener('click', () => online.code && copyText(online.code, 'Kode room disalin.'));
   $('#shareRoomButton').addEventListener('click', async () => {
     if (!online.code) return;
-    const link = `${location.origin}${basePath()}?room=${online.code}`;
+    const link = inviteLink(online.code);
     if (navigator.share) {
       try { await navigator.share({ title: 'Snake & Ladder Party', text: `Masuk room ${online.code}`, url: link }); } catch (_) {}
     } else {
@@ -1233,6 +1280,7 @@ function bindEvents() {
   });
   $('#leaveLobbyButton').addEventListener('click', leaveCurrentGame);
   $('#leaveGameButton').addEventListener('click', leaveCurrentGame);
+  $('#landscapeButton').addEventListener('click', () => enterLandscapeMode());
   $('#rollButton').addEventListener('click', () => {
     ensureAudio();
     if (isOnlineGame()) sendOnlineRoll(); else handleLocalRoll();

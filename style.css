@@ -388,6 +388,11 @@ h1 span { color: var(--accent); }
 
 .room-code-card span { color: var(--muted); font-weight: 900; }
 .room-code-card strong { font-family: Fredoka, Nunito, sans-serif; font-size: clamp(2rem, 10vw, 3.4rem); letter-spacing: 0.12em; color: var(--accent); }
+.room-qr { display: grid; justify-items: center; gap: 6px; margin-top: 14px; }
+.room-qr-code { width: min(210px, 62vw); padding: 10px; border-radius: 18px; background: white; box-shadow: 0 10px 22px rgba(0,0,0,0.18); }
+.room-qr-code svg { display: block; width: 100%; height: auto; }
+.room-qr p { margin: 0; color: var(--text); font-weight: 900; }
+.room-qr small { max-width: 100%; overflow-wrap: anywhere; color: var(--muted); font-weight: 800; }
 
 .inline-actions, .lobby-actions, .result-actions {
   display: flex;
@@ -467,6 +472,8 @@ h1 span { color: var(--accent); }
 }
 
 .game-meta span:first-child { background: #1FA84A; }
+.landscape-button { min-height: 36px; }
+.rotate-hint { display: none; margin: 8px 0 0; color: #FFE9B8; font-weight: 900; }
 
 .game-leave { position: absolute; top: 8px; right: 4px; }
 
@@ -873,6 +880,61 @@ h1 span { color: var(--accent); }
   .pawn-chips { display: none; }
   .dice { width: 64px; height: 64px; border-radius: 16px; }
   .message { min-height: 38px; margin-top: 9px; padding: 9px 11px; }
+}
+
+@media (orientation: portrait) and (max-width: 979px) {
+  .rotate-hint { display: block; }
+}
+
+@media (orientation: landscape) and (max-height: 620px) and (min-width: 640px) {
+  .app-shell { padding-top: 6px; padding-bottom: 8px; }
+  body.game-active .topbar { margin-bottom: 4px; }
+  body.game-active .brand span:last-child { display: none; }
+  body.game-active .icon-button { width: 36px; height: 36px; }
+  .game-stage { padding-top: 0; padding-bottom: 4px; }
+  .game-title-sign { width: min(620px, 70vw); padding: 5px 12px 7px; margin-bottom: 6px; border-width: 3px; }
+  .game-title-sign h2 { font-size: 1.55rem; }
+  .game-meta { margin-top: 5px; gap: 5px; }
+  .game-meta span { padding: 4px 8px; font-size: 0.74rem; }
+  .landscape-button { min-height: 28px; padding: 4px 9px; font-size: 0.78rem; }
+  .game-leave { top: 2px; }
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(150px, 215px) minmax(300px, 1fr) minmax(150px, 215px);
+    grid-template-rows: auto minmax(110px, 1fr) auto;
+    grid-template-areas:
+      "p1 board p2"
+      "turn board dice"
+      "p3 board p4";
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+  .player-cards,
+  .side-panel { display: contents; }
+  .player-card.corner-1 { grid-area: p1; }
+  .player-card.corner-2 { grid-area: p2; }
+  .player-card.corner-3 { grid-area: p3; }
+  .player-card.corner-4 { grid-area: p4; }
+  .board-column { grid-area: board; align-self: center; }
+  .turn-card { grid-area: turn; }
+  .dice-card { grid-area: dice; }
+  .board-wrap { width: min(100%, calc(100vh - 145px)); padding: 5px; border-radius: 18px; }
+  .player-card { min-height: 0; padding: 8px; border-radius: 20px; border-width: 2px; }
+  .player-main { gap: 7px; }
+  .player-avatar { width: 38px; height: 38px; font-size: 1.05rem; border-width: 3px; }
+  .player-info strong { font-size: 0.82rem; }
+  .base-count { margin-top: 4px; padding: 4px 7px; font-size: 0.72rem; border-radius: 10px; }
+  .base-icons, .player-sub, .pawn-chips { display: none; }
+  .turn-card, .dice-card { padding: 9px; border-radius: 20px; }
+  .turn-label { font-size: 0.82rem; }
+  #turnText { margin-top: 5px; padding: 6px 10px; font-size: 0.95rem; }
+  .dice { width: 48px; height: 48px; border-radius: 13px; }
+  .pip { width: 9px; height: 9px; }
+  .message { min-height: 30px; margin-top: 7px; padding: 7px 8px; font-size: 0.78rem; }
+  .pawn-choices { gap: 5px; margin-top: 7px; }
+  .pawn-choice { min-height: 42px; padding: 6px 7px; font-size: 0.78rem; }
+  .roll-cta { margin-top: 8px; min-height: 42px; }
 }
 
 @media (max-width: 560px) {

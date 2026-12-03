@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <div class="app-shell">
@@ -146,6 +146,11 @@
               <button class="small-button" id="copyRoomButton" type="button">Copy kode</button>
               <button class="small-button" id="shareRoomButton" type="button">Bagikan undangan</button>
             </div>
+            <div class="room-qr">
+              <div id="roomQr" class="room-qr-code" aria-label="QR undangan room"></div>
+              <p>Scan QR untuk masuk room</p>
+              <small id="roomInviteLink"></small>
+            </div>
           </div>
           <div id="lobbyPlayers" class="lobby-players"></div>
           <div class="lobby-actions">
@@ -163,7 +168,9 @@
             <div class="game-meta">
               <span id="gameModeLabel">Mode: Simple</span>
               <span id="gameSetupLabel">Pemain: 4 | Bidak per Pemain: 2</span>
+              <button class="small-button landscape-button" id="landscapeButton" type="button">↻ Landscape</button>
             </div>
+            <p class="rotate-hint">Putar HP ke landscape biar papan dan kartu pemain tampil penuh.</p>
           </div>
           <button class="small-button danger game-leave" id="leaveGameButton" type="button">Keluar</button>
           <div class="game-layout">
@@ -280,7 +287,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="engine.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="engine.js?v=12"></script>
+  <script src="qrcode.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
