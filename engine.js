@@ -51,7 +51,7 @@
   ]);
 
   const DEFAULT_BENEFIT_COUNT = 4;
-  const DEFAULT_BENEFIT_SQUARES = Object.freeze([13, 48, 59, 86]);
+  const DEFAULT_BENEFIT_SQUARES = Object.freeze([16, 33, 68, 80]);
 
   function clone(value) {
     if (typeof structuredClone === 'function') return structuredClone(value);
