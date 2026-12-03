@@ -10,62 +10,73 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <button class="icon-button" id="homeButton" type="button" aria-label="Kembali ke menu utama">‹</button>
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">🐍</span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg></span>
         <div>
-          <strong>Snake & Ladder</strong>
-          <span>PARTY</span>
+          <strong>Ular Tangga</strong>
+          <span>Party</span>
         </div>
       </div>
-      <button class="icon-button" id="settingsButton" type="button" aria-label="Pengaturan">⚙</button>
+      <button class="icon-button" id="settingsButton" type="button" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
     </header>
 
     <main>
       <section class="view is-active" id="view-home" aria-labelledby="homeTitle">
         <div class="hero-card">
-          <p class="eyebrow">Guest · Main tanpa daftar akun</p>
-          <h1 id="homeTitle">SNAKE & LADDER<br><span>PARTY</span></h1>
-          <p class="hero-copy">Ular tangga klasik dengan pilihan bidak. Tabrak lawan untuk mengirimnya ke base, kumpulkan benefit dari roda putar, dan finishkan semua bidakmu.</p>
-          <div class="hero-board" aria-hidden="true">
-            <span>100</span><span>92</span><span>79</span><span>60</span><span>41</span><span>22</span><span>1</span>
+          <div class="home-sign">
+            <p class="eyebrow">Main tanpa daftar akun</p>
+            <h1 id="homeTitle">Ular Tangga</h1>
+            <div class="home-meta">
+              <span>2–4 pemain</span>
+              <span>1–4 bidak</span>
+              <span>Lokal · Bot · Online</span>
+            </div>
+            <p class="hero-copy">Tabrak lawan untuk mengirimnya ke base, ambil benefit dari kotak bintang, lalu finishkan semua bidakmu.</p>
+          </div>
+          <div class="mini-board" aria-hidden="true">
+            <span>25</span><span>24</span><span class="snake-cell">23</span><span>22</span><span>21</span>
+            <span>16</span><span>17</span><span>18</span><span>19</span><span class="ladder-cell">20</span>
+            <span>15</span><span>14</span><span class="star-cell">13</span><span>12</span><span>11</span>
+            <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+            <span class="pawn-cell red">1</span><span>2</span><span class="ladder-cell">3</span><span>4</span><span class="pawn-cell blue">5</span>
           </div>
         </div>
 
         <div class="menu-grid">
           <button class="menu-card primary" type="button" data-play-type="bot">
-            <span class="menu-icon">🤖</span>
+            <span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1" fill="currentColor" stroke="none"/></svg></span>
             <strong>Play vs Bot</strong>
             <small>1 manusia melawan 1-3 bot</small>
           </button>
           <button class="menu-card" type="button" data-play-type="local">
-            <span class="menu-icon">👥</span>
+            <span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c1-3 3-4 6-4s5 1 6 4M16 5.5a3 3 0 0 1 0 5.5M18 16c1.6.5 2.6 1.8 3 4"/></svg></span>
             <strong>Local Multiplayer</strong>
             <small>2-4 orang, satu perangkat</small>
           </button>
           <button class="menu-card" type="button" data-play-type="private">
-            <span class="menu-icon">🔐</span>
+            <span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
             <strong>Private Room</strong>
             <small id="privateRoomHint">Buat room dan undang teman</small>
           </button>
           <button class="menu-card" type="button" id="joinRoomButton">
-            <span class="menu-icon">🎟️</span>
+            <span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span>
             <strong>Join Room</strong>
             <small>Masuk dengan kode undangan</small>
           </button>
           <button class="menu-card muted" type="button" id="quickMatchButton">
-            <span class="menu-icon">⚡</span>
+            <span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
             <strong>Quick Match</strong>
             <small>Setelah MVP stabil</small>
           </button>
           <button class="menu-card" type="button" id="howToButton">
-            <span class="menu-icon">📖</span>
+            <span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1Z"/><path d="M5 19a1 1 0 0 1 1-1h13M9 8h6"/></svg></span>
             <strong>Cara Bermain</strong>
             <small>Aturan Simple & Challenge</small>
           </button>
@@ -111,7 +122,7 @@
 
           <div id="nameFields" class="name-fields"></div>
 
-          <button class="cta" id="startSetupButton" type="button">START GAME</button>
+          <button class="cta" id="startSetupButton" type="button">Mulai game</button>
           <p class="status-note" id="setupNote"></p>
         </div>
       </section>
@@ -127,7 +138,7 @@
           <input id="joinName" class="text-input" maxlength="24" autocomplete="nickname" placeholder="Nama pemain">
           <label class="field-label" for="joinCode">Kode room</label>
           <input id="joinCode" class="text-input code-input" maxlength="6" autocomplete="one-time-code" placeholder="ABC123">
-          <button class="cta" id="joinSubmitButton" type="button">MASUK ROOM</button>
+          <button class="cta" id="joinSubmitButton" type="button">Masuk room</button>
           <p class="status-note" id="joinNote"></p>
         </div>
       </section>
@@ -155,7 +166,7 @@
           <div id="lobbyPlayers" class="lobby-players"></div>
           <div class="lobby-actions">
             <button class="secondary-cta" id="readyButton" type="button">Ready</button>
-            <button class="cta" id="startOnlineButton" type="button">START</button>
+            <button class="cta" id="startOnlineButton" type="button">Mulai</button>
           </div>
           <p class="status-note" id="lobbyNote">Host bisa memulai saat jumlah pemain sesuai dan semua Ready.</p>
         </div>
@@ -201,15 +212,15 @@
 
       <section class="view" id="view-result" aria-labelledby="resultTitle">
         <div class="panel result-panel">
-          <div class="trophy" aria-hidden="true">🏆</div>
+          <div class="trophy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5"/></svg></div>
           <p class="eyebrow">Pertandingan selesai</p>
           <h2 id="resultTitle">Pemenang</h2>
           <p class="result-summary" id="resultSummary"></p>
           <div id="resultProgress" class="result-progress"></div>
           <div class="result-actions">
             <button class="cta" id="rematchButton" type="button">Rematch</button>
-            <button class="secondary-cta" id="resultSetupButton" type="button">Ubah Setup</button>
-            <button class="secondary-cta" id="resultHomeButton" type="button">Main Menu</button>
+            <button class="secondary-cta" id="resultSetupButton" type="button">Ubah setup</button>
+            <button class="secondary-cta" id="resultHomeButton" type="button">Menu utama</button>
           </div>
           <p class="status-note" id="resultNote"></p>
         </div>
@@ -220,7 +231,7 @@
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-head">
-        <h2 id="settingsTitle">Settings</h2>
+        <h2 id="settingsTitle">Pengaturan</h2>
         <button class="icon-button" type="button" data-close-modal="settingsModal" aria-label="Tutup pengaturan">×</button>
       </div>
       <label class="toggle-row"><span>Musik</span><input type="checkbox" id="musicToggle"></label>
@@ -266,29 +277,29 @@
   <div class="modal-backdrop" id="benefitModal" hidden>
     <div class="modal benefit-modal" role="dialog" aria-modal="true" aria-labelledby="benefitTitle">
       <div class="modal-head">
-        <h2 id="benefitTitle">Kotak Benefit!</h2>
-        <span class="badge">Roda Putar</span>
+        <h2 id="benefitTitle">Kotak benefit</h2>
+        <span class="badge">Roda putar</span>
       </div>
       <p class="benefit-copy" id="benefitCopy">Putar roda untuk menentukan benefit bidak ini.</p>
       <div class="wheel-wrap" aria-hidden="true">
         <div class="wheel-pointer"></div>
         <div class="benefit-wheel" id="benefitWheel">
-          <span class="wheel-label wheel-shield">🛡<small>Anti-Tabrak</small></span>
-          <span class="wheel-label wheel-ladder">🔒<small>Kunci Tangga</small></span>
-          <span class="wheel-label wheel-snake">🐍<small>Anti-Ular</small></span>
-          <span class="wheel-label wheel-double">🎲<small>Dadu ×2</small></span>
-          <span class="wheel-label wheel-backward">↩<small>Mundur</small></span>
+          <span class="wheel-label wheel-shield"><small>Anti-Tabrak</small></span>
+          <span class="wheel-label wheel-ladder"><small>Kunci Tangga</small></span>
+          <span class="wheel-label wheel-snake"><small>Anti-Ular</small></span>
+          <span class="wheel-label wheel-double"><small>Dadu ×2</small></span>
+          <span class="wheel-label wheel-backward"><small>Mundur</small></span>
         </div>
       </div>
       <p class="benefit-result" id="benefitResult">Siap memutar…</p>
-      <button class="cta" id="spinBenefitButton" type="button">PUTAR RODA</button>
+      <button class="cta" id="spinBenefitButton" type="button">Putar roda</button>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="engine.js?v=13"></script>
-  <script src="qrcode.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="engine.js?v=14"></script>
+  <script src="qrcode.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

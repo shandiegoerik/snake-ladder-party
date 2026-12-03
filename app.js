@@ -486,7 +486,7 @@ function showBenefitModal() {
     button.textContent = 'MENUNGGU PEMAIN';
   } else if (!isOnlineGame() && player && player.isBot) {
     button.disabled = true;
-    button.textContent = 'BOT MEMUTAR…';
+    button.textContent = 'Bot memutar…';
   } else {
     button.disabled = benefitSpinning;
     button.textContent = 'PUTAR RODA';
@@ -592,8 +592,8 @@ function gameMessage(game, legalMoves) {
     if (event.capturedCount) return `Menabrak lawan! ${event.capturedCount} bidak lawan kembali ke base. Kocokan tambahan!`;
     if (event.shieldedCount) return 'Perisai Anti-Tabrak aktif! Bidak lawan tidak kembali ke base.';
     if (move && move.direction === -1) return `Mundur ${event.dice} langkah ke ${move.resolvedTo === 0 ? 'base' : move.resolvedTo}.`;
-    if (move && move.effect === 'ladder') return `Naik tangga! ${move.effectFrom} → ${move.effectTo}.`;
-    if (move && move.effect === 'snake') return `Turun ular! ${move.effectFrom} → ${move.effectTo}.`;
+    if (move && move.effect === 'ladder') return `Naik tangga ${move.effectFrom} → ${move.effectTo}.`;
+    if (move && move.effect === 'snake') return `Turun ular ${move.effectFrom} → ${move.effectTo}.`;
     if (move && move.effect === 'ladder_blocked') return 'Kunci Tangga aktif. Bidak tidak bisa naik.';
     if (move && move.effect === 'snake_blocked') return 'Anti-Ular aktif. Bidak tidak bisa turun.';
     if (event.bonus) return event.rawDice === 6 ? 'Angka 6. Kocokan tambahan!' : 'Kocokan tambahan!';
@@ -620,14 +620,14 @@ function renderPlayers(game, legalMoves) {
     return `
       <article class="player-card corner-${playerIndex + 1} ${player.id === game.currentPlayerId && game.phase !== 'GAME_OVER' ? 'is-active' : ''}" style="--player-color:${player.color}">
         <div class="player-main">
-          <span class="player-avatar" aria-hidden="true">${initial}${player.isBot ? '<small>🤖</small>' : ''}</span>
+          <span class="player-avatar" aria-hidden="true">${initial}${player.isBot ? '<small>BOT</small>' : ''}</span>
           <div class="player-info">
             <strong>P${playerIndex + 1} · ${escapeHtml(player.name)}</strong>
             <span class="base-count">Di Base: ${baseCount} / ${player.pawns.length}</span>
             <span class="base-icons" aria-hidden="true">${baseIcons}</span>
           </div>
         </div>
-        <div class="player-sub">${progress.label} finish${player.doubleDice ? ` · 🎲×2${player.doubleDice > 1 ? ` (${player.doubleDice})` : ''}` : ''}${player.backwardDice ? ` · ↩ Mundur${player.backwardDice > 1 ? ` (${player.backwardDice})` : ''}` : ''}</div>
+        <div class="player-sub">${progress.label} finish${player.doubleDice ? ` · Dadu ×2${player.doubleDice > 1 ? ` (${player.doubleDice})` : ''}` : ''}${player.backwardDice ? ` · ↩ Mundur${player.backwardDice > 1 ? ` (${player.backwardDice})` : ''}` : ''}</div>
         <div class="pawn-chips">${chips}</div>
       </article>`;
   }).join('');
@@ -910,7 +910,7 @@ function renderResult() {
     const positions = player.pawns.map((p) => p.position === 0 ? 'Base' : p.position).join(', ');
     return `
       <div class="result-row">
-        <span class="player-identity"><span class="color-dot" style="background:${player.color}"></span><span><strong>${escapeHtml(player.name)}${player.id === game.winnerId ? ' 🏆' : ''}</strong><br><small>Bidak: ${positions}</small></span></span>
+        <span class="player-identity"><span class="color-dot" style="background:${player.color}"></span><span><strong>${escapeHtml(player.name)}${player.id === game.winnerId ? ' · Pemenang' : ''}</strong><br><small>Bidak: ${positions}</small></span></span>
         <span class="ready-pill ${player.id === game.winnerId ? '' : 'waiting'}">${progress.label} finish</span>
       </div>`;
   }).join('');
