@@ -947,15 +947,16 @@ body.force-landscape .modal-backdrop {
   transform-origin: top left;
   transform: rotate(90deg);
 }
-body.force-landscape .topbar { margin-bottom: 2px; }
+body.force-landscape .topbar { margin-bottom: 0; }
 body.force-landscape .brand { display: none; }
-body.force-landscape .icon-button { width: 32px; height: 32px; }
+body.force-landscape .icon-button { width: 28px; height: 28px; }
 body.force-landscape .game-stage { padding-top: 0; padding-bottom: 2px; }
-body.force-landscape .game-title-sign { width: min(560px, 58dvh); padding: 4px 10px 5px; margin-bottom: 4px; border-width: 3px; }
-body.force-landscape .game-title-sign h2 { font-size: 1.25rem; }
-body.force-landscape .game-meta { margin-top: 3px; gap: 4px; }
-body.force-landscape .game-meta span { padding: 3px 7px; font-size: 0.68rem; }
-body.force-landscape .landscape-button { min-height: 28px; padding: 4px 9px; font-size: 0.78rem; }
+body.force-landscape .game-title-sign { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(640px, 68dvh); padding: 3px 10px; margin-bottom: 3px; border-width: 2px; border-radius: 14px; }
+body.force-landscape .game-title-sign h2 { font-size: 1rem; white-space: nowrap; }
+body.force-landscape .game-meta { margin-top: 0; gap: 4px; flex-wrap: nowrap; }
+body.force-landscape .game-meta span { padding: 2px 6px; font-size: 0.62rem; white-space: nowrap; }
+body.force-landscape .landscape-button { min-height: 24px; padding: 2px 8px; font-size: 0.72rem; white-space: nowrap; }
+body.force-landscape .online-note { display: none; }
 body.force-landscape .game-layout {
   display: grid;
   grid-template-columns: minmax(132px, 176px) minmax(280px, 1fr) minmax(132px, 176px);
@@ -964,7 +965,7 @@ body.force-landscape .game-layout {
     "p1 board p2"
     "turn board dice"
     "p3 board p4";
-  height: calc(100dvw - 86px);
+  height: calc(100dvw - 64px);
   gap: 6px;
   align-items: center;
   justify-content: center;
@@ -978,7 +979,7 @@ body.force-landscape .player-card.corner-4 { grid-area: p4; }
 body.force-landscape .board-column { grid-area: board; align-self: center; display: grid; place-items: center; height: 100%; }
 body.force-landscape .turn-card { grid-area: turn; }
 body.force-landscape .dice-card { grid-area: dice; }
-body.force-landscape .board-wrap { width: min(100%, calc(100dvw - 92px)); padding: 4px; border-radius: 16px; }
+body.force-landscape .board-wrap { width: min(100%, calc(100dvw - 70px)); padding: 4px; border-radius: 16px; }
 body.force-landscape .player-card { min-height: 0; padding: 6px; border-radius: 16px; border-width: 2px; }
 body.force-landscape .player-main { gap: 6px; }
 body.force-landscape .player-avatar { width: 32px; height: 32px; font-size: 0.92rem; border-width: 2px; }
@@ -1043,21 +1044,22 @@ body.force-landscape #spinBenefitButton { grid-area: button; margin-top: 8px; mi
 
 @media (orientation: landscape) and (max-height: 620px) and (min-width: 640px) {
   .app-shell { padding: 4px 8px; }
-  body.game-active .topbar { margin-bottom: 2px; }
+  body.game-active .topbar { margin-bottom: 0; }
   body.game-active .brand { display: none; }
-  body.game-active .icon-button { width: 32px; height: 32px; }
+  body.game-active .icon-button { width: 28px; height: 28px; }
   .game-stage { padding-top: 0; padding-bottom: 2px; }
-  .game-title-sign { width: min(560px, 58vw); padding: 4px 10px 5px; margin-bottom: 4px; border-width: 3px; }
-  .game-title-sign h2 { font-size: 1.25rem; }
-  .game-meta { margin-top: 3px; gap: 4px; }
-  .game-meta span { padding: 3px 7px; font-size: 0.68rem; }
-  .landscape-button { min-height: 28px; padding: 4px 9px; font-size: 0.78rem; }
+  .game-title-sign { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(640px, 68vw); padding: 3px 10px; margin-bottom: 3px; border-width: 2px; border-radius: 14px; }
+  .game-title-sign h2 { font-size: 1rem; white-space: nowrap; }
+  .game-meta { margin-top: 0; gap: 4px; flex-wrap: nowrap; }
+  .game-meta span { padding: 2px 6px; font-size: 0.62rem; white-space: nowrap; }
+  .landscape-button { min-height: 24px; padding: 2px 8px; font-size: 0.72rem; white-space: nowrap; }
+  .online-note { display: none; }
   .game-leave { top: 2px; }
   .game-layout {
     display: grid;
     grid-template-columns: minmax(132px, 176px) minmax(280px, 1fr) minmax(132px, 176px);
     grid-template-rows: auto minmax(96px, 1fr) auto;
-    height: calc(100dvh - 86px);
+    height: calc(100dvh - 64px);
     grid-template-areas:
       "p1 board p2"
       "turn board dice"
@@ -1075,7 +1077,7 @@ body.force-landscape #spinBenefitButton { grid-area: button; margin-top: 8px; mi
   .board-column { grid-area: board; align-self: center; display: grid; place-items: center; height: 100%; }
   .turn-card { grid-area: turn; }
   .dice-card { grid-area: dice; }
-  .board-wrap { width: min(100%, calc(100dvh - 92px)); padding: 4px; border-radius: 16px; }
+  .board-wrap { width: min(100%, calc(100dvh - 70px)); padding: 4px; border-radius: 16px; }
   .player-card { min-height: 0; padding: 6px; border-radius: 16px; border-width: 2px; }
   .player-main { gap: 6px; }
   .player-avatar { width: 32px; height: 32px; font-size: 0.92rem; border-width: 2px; }
