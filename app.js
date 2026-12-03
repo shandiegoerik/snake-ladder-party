@@ -129,8 +129,16 @@ function stopMusic() {
   musicTimer = null;
 }
 
+function syncForceLandscape() {
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const portrait = window.matchMedia('(orientation: portrait)').matches;
+  const active = document.body.classList.contains('game-active');
+  document.body.classList.toggle('force-landscape', active && coarse && portrait);
+}
+
 async function enterLandscapeMode() {
   if (!window.matchMedia('(pointer: coarse)').matches) return;
+  syncForceLandscape();
   try {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
@@ -139,9 +147,11 @@ async function enterLandscapeMode() {
   try {
     if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
   } catch (_) {}
+  setTimeout(syncForceLandscape, 350);
 }
 
 function exitLandscapeMode() {
+  document.body.classList.remove('force-landscape');
   try {
     if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
   } catch (_) {}
@@ -1281,6 +1291,8 @@ function bindEvents() {
   $('#leaveLobbyButton').addEventListener('click', leaveCurrentGame);
   $('#leaveGameButton').addEventListener('click', leaveCurrentGame);
   $('#landscapeButton').addEventListener('click', () => enterLandscapeMode());
+  window.addEventListener('resize', syncForceLandscape);
+  window.addEventListener('orientationchange', () => setTimeout(syncForceLandscape, 80));
   $('#rollButton').addEventListener('click', () => {
     ensureAudio();
     if (isOnlineGame()) sendOnlineRoll(); else handleLocalRoll();
