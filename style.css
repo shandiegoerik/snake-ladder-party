@@ -910,7 +910,8 @@ body.game-active .app-shell { width: min(1440px, 100%); }
   .board-column { grid-area: board; align-self: center; }
   .turn-card { grid-area: turn; }
   .dice-card { grid-area: dice; }
-  .board-wrap { position: static; width: min(100%, 840px, calc(100dvh - 176px)); }
+  .game-stage { padding-bottom: 6px; }
+  .board-wrap { position: static; width: min(100%, 840px, calc(100dvh - 210px)); }
   .game-title-sign { width: min(560px, 60vw); padding: 6px 14px 8px; margin-bottom: 6px; }
   .game-title-sign h2 { font-size: 2rem; }
   .player-card { min-height: 104px; padding: 10px; }
