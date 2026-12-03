@@ -521,7 +521,7 @@ h1 span { color: var(--accent); }
 .board-column { min-width: 0; }
 
 .board-wrap {
-  width: min(100%, 720px);
+  width: min(100%, 820px);
   margin: 0 auto;
   border-radius: 24px;
   padding: 8px;
@@ -887,10 +887,13 @@ h1 span { color: var(--accent); }
   .board-column { order: -1; }
 }
 
+body.game-active .app-shell { width: min(1440px, 100%); }
+
 @media (min-width: 980px) {
   .game-layout {
-    grid-template-columns: minmax(220px, 300px) minmax(480px, 720px) minmax(220px, 300px);
+    grid-template-columns: minmax(200px, 260px) minmax(520px, 840px) minmax(200px, 260px);
     grid-template-rows: auto minmax(180px, 1fr) auto;
+    gap: 12px;
     grid-template-areas:
       "p1 board p2"
       "turn board dice"
@@ -907,10 +910,10 @@ h1 span { color: var(--accent); }
   .board-column { grid-area: board; align-self: center; }
   .turn-card { grid-area: turn; }
   .dice-card { grid-area: dice; }
-  .board-wrap { position: static; width: min(100%, 720px, calc(100vh - 300px)); }
-  .game-title-sign { padding: 7px 16px 9px; margin-bottom: 8px; }
-  .game-title-sign h2 { font-size: 2.2rem; }
-  .player-card { min-height: 118px; padding: 11px; }
+  .board-wrap { position: static; width: min(100%, 840px, calc(100dvh - 176px)); }
+  .game-title-sign { width: min(560px, 60vw); padding: 6px 14px 8px; margin-bottom: 6px; }
+  .game-title-sign h2 { font-size: 2rem; }
+  .player-card { min-height: 104px; padding: 10px; }
   .player-avatar { width: 56px; height: 56px; font-size: 1.6rem; }
   .pawn-chips { display: none; }
   .dice { width: 64px; height: 64px; border-radius: 16px; }
@@ -922,26 +925,27 @@ h1 span { color: var(--accent); }
 }
 
 @media (orientation: landscape) and (max-height: 620px) and (min-width: 640px) {
-  .app-shell { padding-top: 6px; padding-bottom: 8px; }
-  body.game-active .topbar { margin-bottom: 4px; }
-  body.game-active .brand span:last-child { display: none; }
-  body.game-active .icon-button { width: 36px; height: 36px; }
-  .game-stage { padding-top: 0; padding-bottom: 4px; }
-  .game-title-sign { width: min(620px, 70vw); padding: 5px 12px 7px; margin-bottom: 6px; border-width: 3px; }
-  .game-title-sign h2 { font-size: 1.55rem; }
-  .game-meta { margin-top: 5px; gap: 5px; }
-  .game-meta span { padding: 4px 8px; font-size: 0.74rem; }
+  .app-shell { padding: 4px 8px; }
+  body.game-active .topbar { margin-bottom: 2px; }
+  body.game-active .brand { display: none; }
+  body.game-active .icon-button { width: 32px; height: 32px; }
+  .game-stage { padding-top: 0; padding-bottom: 2px; }
+  .game-title-sign { width: min(560px, 58vw); padding: 4px 10px 5px; margin-bottom: 4px; border-width: 3px; }
+  .game-title-sign h2 { font-size: 1.25rem; }
+  .game-meta { margin-top: 3px; gap: 4px; }
+  .game-meta span { padding: 3px 7px; font-size: 0.68rem; }
   .landscape-button { min-height: 28px; padding: 4px 9px; font-size: 0.78rem; }
   .game-leave { top: 2px; }
   .game-layout {
     display: grid;
-    grid-template-columns: minmax(150px, 215px) minmax(300px, 1fr) minmax(150px, 215px);
-    grid-template-rows: auto minmax(110px, 1fr) auto;
+    grid-template-columns: minmax(132px, 176px) minmax(280px, 1fr) minmax(132px, 176px);
+    grid-template-rows: auto minmax(96px, 1fr) auto;
+    height: calc(100dvh - 86px);
     grid-template-areas:
       "p1 board p2"
       "turn board dice"
       "p3 board p4";
-    gap: 8px;
+    gap: 6px;
     align-items: center;
     justify-content: center;
   }
@@ -951,25 +955,25 @@ h1 span { color: var(--accent); }
   .player-card.corner-2 { grid-area: p2; }
   .player-card.corner-3 { grid-area: p3; }
   .player-card.corner-4 { grid-area: p4; }
-  .board-column { grid-area: board; align-self: center; }
+  .board-column { grid-area: board; align-self: center; display: grid; place-items: center; height: 100%; }
   .turn-card { grid-area: turn; }
   .dice-card { grid-area: dice; }
-  .board-wrap { width: min(100%, calc(100vh - 145px)); padding: 5px; border-radius: 18px; }
-  .player-card { min-height: 0; padding: 8px; border-radius: 20px; border-width: 2px; }
-  .player-main { gap: 7px; }
-  .player-avatar { width: 38px; height: 38px; font-size: 1.05rem; border-width: 3px; }
-  .player-info strong { font-size: 0.82rem; }
-  .base-count { margin-top: 4px; padding: 4px 7px; font-size: 0.72rem; border-radius: 10px; }
+  .board-wrap { width: min(100%, calc(100dvh - 92px)); padding: 4px; border-radius: 16px; }
+  .player-card { min-height: 0; padding: 6px; border-radius: 16px; border-width: 2px; }
+  .player-main { gap: 6px; }
+  .player-avatar { width: 32px; height: 32px; font-size: 0.92rem; border-width: 2px; }
+  .player-info strong { font-size: 0.76rem; }
+  .base-count { margin-top: 3px; padding: 3px 6px; font-size: 0.66rem; border-radius: 8px; }
   .base-icons, .player-sub, .pawn-chips { display: none; }
-  .turn-card, .dice-card { padding: 9px; border-radius: 20px; }
-  .turn-label { font-size: 0.82rem; }
-  #turnText { margin-top: 5px; padding: 6px 10px; font-size: 0.95rem; }
-  .dice { width: 48px; height: 48px; border-radius: 13px; }
-  .pip { width: 9px; height: 9px; }
-  .message { min-height: 30px; margin-top: 7px; padding: 7px 8px; font-size: 0.78rem; }
-  .pawn-choices { gap: 5px; margin-top: 7px; }
-  .pawn-choice { min-height: 42px; padding: 6px 7px; font-size: 0.78rem; }
-  .roll-cta { margin-top: 8px; min-height: 42px; }
+  .turn-card, .dice-card { padding: 7px; border-radius: 16px; }
+  .turn-label { font-size: 0.76rem; }
+  #turnText { margin-top: 4px; padding: 5px 8px; font-size: 0.88rem; }
+  .dice { width: 40px; height: 40px; border-radius: 11px; }
+  .pip { width: 8px; height: 8px; }
+  .message { min-height: 24px; margin-top: 5px; padding: 5px 6px; font-size: 0.72rem; }
+  .pawn-choices { gap: 4px; margin-top: 5px; }
+  .pawn-choice { min-height: 34px; padding: 5px 6px; font-size: 0.72rem; }
+  .roll-cta { margin-top: 6px; min-height: 36px; }
 }
 
 @media (max-width: 760px) {
