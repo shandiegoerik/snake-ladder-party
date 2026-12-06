@@ -193,9 +193,9 @@ function cellCenter(position) {
 function offsetsFor(count, index) {
   const patterns = {
     1: [[0, 0]],
-    2: [[-20, 0], [20, 0]],
-    3: [[0, -20], [-20, 16], [20, 16]],
-    4: [[-20, -20], [20, -20], [-20, 20], [20, 20]],
+    2: [[-25, 0], [25, 0]],
+    3: [[0, -24], [-24, 18], [24, 18]],
+    4: [[-24, -24], [24, -24], [-24, 24], [24, 24]],
   };
   if (patterns[count]) return patterns[count][index];
   const cols = Math.ceil(Math.sqrt(count));
@@ -209,6 +209,7 @@ function buildBoard() {
   svg.innerHTML = '';
 
   const cells = svgEl('g', { id: 'cellLayer' });
+  const numbers = svgEl('g', { id: 'numberLayer' });
   for (let displayRow = 0; displayRow < 10; displayRow += 1) {
     const yFromBottom = 9 - displayRow;
     for (let x = 0; x < 10; x += 1) {
@@ -225,9 +226,9 @@ function buildBoard() {
         fill,
         class: 'board-cell',
       }));
-      const text = svgEl('text', { x: x * 100 + 10, y: displayRow * 100 + 24, class: 'board-cell-number', 'font-size': 20 });
+      const text = svgEl('text', { x: x * 100 + 12, y: displayRow * 100 + 26, class: 'board-cell-number', 'font-size': 20 });
       text.textContent = number;
-      cells.appendChild(text);
+      numbers.appendChild(text);
     }
   }
   svg.appendChild(cells);
@@ -291,6 +292,7 @@ function buildBoard() {
     snakeLayer.appendChild(svgEl('path', { d: `M ${head.x} ${head.y + 16} l 0 14 M ${head.x} ${head.y + 30} l -7 8 M ${head.x} ${head.y + 30} l 7 8`, stroke: '#E65355', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }));
   });
   svg.appendChild(snakeLayer);
+  svg.appendChild(numbers);
   svg.appendChild(svgEl('g', { id: 'benefitLayer' }));
   svg.appendChild(svgEl('g', { id: 'destinationLayer' }));
   svg.appendChild(svgEl('g', { id: 'pawnLayer' }));
@@ -394,7 +396,7 @@ function renderDestinations(legalMoves = []) {
       const [ox, oy] = offsetsFor(moves.length, index);
       const group = svgEl('g', { tabindex: 0, role: 'button', 'aria-label': `Pilih bidak ${move.pawnIndex} ke ${position}` });
       group.style.cursor = 'pointer';
-      group.appendChild(svgEl('circle', { class: 'destination-marker', cx: center.x + ox, cy: center.y + oy, r: 31 }));
+      group.appendChild(svgEl('circle', { class: 'destination-marker', cx: center.x + ox, cy: center.y + oy, r: moves.length > 1 ? 24 : 31 }));
       const label = svgEl('text', { class: 'destination-label', x: center.x + ox, y: center.y + oy + 1, 'font-size': 22 });
       label.textContent = move.pawnIndex;
       group.appendChild(label);
@@ -695,7 +697,7 @@ function renderControls(game, legalMoves) {
     const roomPlayer = online.room && online.room.players.find((p) => p.id === game.currentPlayerId);
     $('#gameNote').textContent = roomPlayer && !roomPlayer.connected ? `${roomPlayer.name} sedang terputus. Ia bisa reconnect dengan sesi yang sama.` : 'Server menentukan dadu dan memvalidasi langkah.';
   } else {
-    $('#gameNote').textContent = 'Angka 6 dan tabrakan memberi kocokan tambahan. Kotak ★ adalah benefit acak.';
+    $('#gameNote').textContent = 'Angka 6 & tabrakan: kocokan ekstra. ★ = benefit acak.';
   }
 }
 
