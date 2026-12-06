@@ -1184,3 +1184,27 @@ body.force-landscape main { flex: 1; min-height: 0; display: flex; flex-directio
 }
 
 body.force-landscape .game-leave { position: absolute; top: 2px; right: 4px; margin: 0; min-height: 28px; padding: 4px 10px; font-size: 0.8rem; }
+
+body.force-landscape .app-shell {
+  left: calc(var(--vvw, 100dvw) - 8px);
+  top: 8px;
+  width: calc(var(--vvh, 100dvh) - 16px);
+  height: calc(var(--vvw, 100dvw) - 16px);
+}
+body.force-landscape .game-title-sign { max-height: 40px; overflow: hidden; }
+body.force-landscape .game-layout {
+  height: calc(var(--vvw, 100dvw) - 132px);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
+}
+body.force-landscape .player-card, body.force-landscape .turn-card, body.force-landscape .dice-card { height: 100%; overflow: hidden; }
+body.force-landscape .board-wrap { width: min(100%, calc(var(--vvw, 100dvw) - 138px)); }
+
+@media (orientation: landscape) and (max-height: 620px) and (min-width: 640px) {
+  body.game-active .game-title-sign { max-height: 40px; overflow: hidden; }
+  body.game-active .game-layout {
+    height: calc(var(--vvh, 100dvh) - 132px);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+  body.game-active .player-card, body.game-active .turn-card, body.game-active .dice-card { height: 100%; overflow: hidden; }
+  body.game-active .board-wrap { width: min(100%, calc(var(--vvh, 100dvh) - 138px)); }
+}
