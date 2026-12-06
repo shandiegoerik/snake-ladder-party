@@ -554,9 +554,10 @@ h1 span { color: var(--accent); }
   background: var(--board);
 }
 
-.board-cell-number { font-family: Nunito, sans-serif; font-weight: 700; fill: rgba(33, 52, 58, 0.78); stroke: rgba(246, 239, 206, 0.9); stroke-width: 3px; paint-order: stroke; }
+.board-cell-number { font-family: Nunito, sans-serif; font-weight: 700; fill: rgba(33, 52, 58, 0.85); }
+.board-cell-number-bg { fill: rgba(246, 239, 206, 0.94); }
 .board-cell { stroke: rgba(70, 52, 31, 0.16); stroke-width: 2; }
-.destination-marker { fill: rgba(255,255,255,0.35); stroke: #132E36; stroke-width: 5; stroke-dasharray: 10 8; }
+.destination-marker { fill: rgba(255,255,255,0.62); stroke: #132E36; stroke-width: 5; stroke-dasharray: 10 8; }
 .destination-label { font-family: Fredoka, Nunito, sans-serif; font-weight: 700; fill: #132E36; text-anchor: middle; dominant-baseline: central; }
 .pawn { transition: transform 280ms ease; cursor: pointer; }
 .pawn-circle { stroke: rgba(255,255,255,0.92); stroke-width: 5; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.25)); }

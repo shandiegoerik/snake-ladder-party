@@ -193,7 +193,7 @@ function cellCenter(position) {
 function offsetsFor(count, index) {
   const patterns = {
     1: [[0, 0]],
-    2: [[-25, 0], [25, 0]],
+    2: [[-26, 0], [26, 0]],
     3: [[0, -24], [-24, 18], [24, 18]],
     4: [[-24, -24], [24, -24], [-24, 24], [24, 24]],
   };
@@ -226,6 +226,7 @@ function buildBoard() {
         fill,
         class: 'board-cell',
       }));
+      numbers.appendChild(svgEl('rect', { x: x * 100 + 6, y: displayRow * 100 + 6, width: 36, height: 27, rx: 7, class: 'board-cell-number-bg' }));
       const text = svgEl('text', { x: x * 100 + 12, y: displayRow * 100 + 26, class: 'board-cell-number', 'font-size': 20 });
       text.textContent = number;
       numbers.appendChild(text);
@@ -396,7 +397,7 @@ function renderDestinations(legalMoves = []) {
       const [ox, oy] = offsetsFor(moves.length, index);
       const group = svgEl('g', { tabindex: 0, role: 'button', 'aria-label': `Pilih bidak ${move.pawnIndex} ke ${position}` });
       group.style.cursor = 'pointer';
-      group.appendChild(svgEl('circle', { class: 'destination-marker', cx: center.x + ox, cy: center.y + oy, r: moves.length > 1 ? 24 : 31 }));
+      group.appendChild(svgEl('circle', { class: 'destination-marker', cx: center.x + ox, cy: center.y + oy, r: moves.length > 1 ? 21 : 31 }));
       const label = svgEl('text', { class: 'destination-label', x: center.x + ox, y: center.y + oy + 1, 'font-size': 22 });
       label.textContent = move.pawnIndex;
       group.appendChild(label);
