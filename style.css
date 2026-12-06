@@ -1238,10 +1238,14 @@ body.force-landscape .game-layout {
   gap: 6px;
 }
 body.force-landscape .board-column { order: 1; flex: none; display: grid; place-items: center; width: 100%; height: auto; min-height: 0; container-type: normal; }
-body.force-landscape .board-wrap { width: min(100%, calc(var(--vvh, 100dvh) - 380px)); }
+body.force-landscape .board-wrap { width: min(100%, calc(var(--vvh, 100dvh) - 490px)); }
 body.force-landscape .player-cards { order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; width: 100%; }
 body.force-landscape .side-panel { order: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; width: 100%; }
 body.force-landscape .player-card, body.force-landscape .turn-card, body.force-landscape .dice-card { height: auto; grid-area: auto; }
+body.force-landscape .player-card.corner-1, body.force-landscape .player-card.corner-2, body.force-landscape .player-card.corner-3, body.force-landscape .player-card.corner-4 { grid-area: auto; }
+body.force-landscape .game-title-sign { padding-right: 86px; }
+body.force-landscape .landscape-button { display: none; }
+body.force-landscape #gameNote { margin-top: 4px; font-size: 0.62rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 body.force-landscape .benefit-modal {
   width: min(560px, 100%);
   max-height: calc(var(--vvh, 100dvh) - 32px);
