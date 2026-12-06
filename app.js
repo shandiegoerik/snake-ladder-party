@@ -38,6 +38,7 @@ const online = {
   meId: null,
   code: null,
   sessionToken: null,
+  bound: false,
   lastRevision: null,
 };
 
@@ -129,7 +130,16 @@ function stopMusic() {
   musicTimer = null;
 }
 
+function syncViewportVars() {
+  const vv = window.visualViewport;
+  const width = vv ? vv.width : window.innerWidth;
+  const height = vv ? vv.height : window.innerHeight;
+  document.documentElement.style.setProperty('--vvw', `${width}px`);
+  document.documentElement.style.setProperty('--vvh', `${height}px`);
+}
+
 function syncForceLandscape() {
+  syncViewportVars();
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const portrait = window.matchMedia('(orientation: portrait)').matches;
   const active = document.body.classList.contains('game-active');
@@ -992,6 +1002,7 @@ async function ensureSocket() {
   });
   online.socket.on('disconnect', () => {
     online.available = false;
+    online.bound = false;
     updateOnlineStatus();
     if (online.room) showToast('Koneksi room terputus. Reconnect otomatis dicoba.');
   });
@@ -1003,6 +1014,8 @@ async function ensureSocket() {
     online.room = room;
     online.meId = room.meId || online.meId;
     online.code = room.code;
+    online.bound = true;
+    saveOnlineSession();
     renderLobby();
     if (online.game) renderGame();
   });
@@ -1029,19 +1042,32 @@ function clearOnlineSession() {
   localStorage.removeItem('snake-ladder-session');
 }
 
+function renderResumeCard() {
+  const card = $('#resumeRoomCard');
+  if (!card) return;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('snake-ladder-session') || 'null'); } catch (_) { saved = null; }
+  const show = Boolean(saved && saved.code && saved.sessionToken && !online.room);
+  card.hidden = !show;
+  if (show) $('#resumeRoomTitle').textContent = `Pertandingan Room ${saved.code} belum selesai`;
+}
+
 async function tryReconnectFromStorage(showErrors = true) {
-  if (online.room && online.game) return;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('snake-ladder-session') || 'null'); } catch (_) { saved = null; }
   const params = new URLSearchParams(location.search);
   const queryRoom = params.get('room');
   if (queryRoom) $('#joinCode').value = queryRoom.toUpperCase();
-  if (!saved || !saved.code || !saved.sessionToken) return;
+  if (!saved || !saved.code || !saved.sessionToken) { renderResumeCard(); return; }
   if (queryRoom && saved.code !== queryRoom.toUpperCase()) return;
+  if (online.room && saved.code !== online.code) return;
+  if (online.room && online.bound) return;
   const socket = await ensureSocket();
   if (!socket) return;
   socket.emit('room:reconnect', { code: saved.code, sessionToken: saved.sessionToken }, (response) => {
     if (!response || !response.ok) {
+      clearOnlineSession();
+      renderResumeCard();
       if (showErrors) showToast(response && response.error ? response.error : 'Reconnect gagal.');
       return;
     }
@@ -1049,7 +1075,9 @@ async function tryReconnectFromStorage(showErrors = true) {
     online.meId = response.playerId;
     online.sessionToken = saved.sessionToken;
     online.room = response.room;
+    online.bound = true;
     saveOnlineSession();
+    renderResumeCard();
     if (response.game) {
       handleOnlineGamePayload(response, true);
       showView('view-game');
@@ -1075,6 +1103,7 @@ async function createOnlineRoom() {
     online.meId = response.playerId;
     online.sessionToken = response.sessionToken;
     online.room = response.room;
+    online.bound = true;
     online.game = null;
     online.lastRevision = null;
     saveOnlineSession();
@@ -1098,6 +1127,7 @@ async function joinOnlineRoom() {
     online.meId = response.playerId;
     online.sessionToken = response.sessionToken;
     online.room = response.room;
+    online.bound = true;
     online.game = null;
     online.lastRevision = null;
     saveOnlineSession();
@@ -1209,6 +1239,8 @@ function sendOnlineBenefit() {
 }
 
 function leaveOnlineRoom() {
+  const keepSession = Boolean(online.room && online.room.status === 'playing' && !(online.game && online.game.phase === 'GAME_OVER'));
+  if (keepSession) saveOnlineSession();
   if (online.socket && online.room) online.socket.emit('room:leave', {}, () => {});
   online.room = null;
   online.game = null;
@@ -1216,14 +1248,16 @@ function leaveOnlineRoom() {
   online.meId = null;
   online.code = null;
   online.sessionToken = null;
+  online.bound = false;
   online.lastRevision = null;
-  clearOnlineSession();
+  if (!keepSession) clearOnlineSession();
+  renderResumeCard();
 }
 
 function leaveCurrentGame() {
   const game = activeGame();
   if (game && game.phase !== 'GAME_OVER') {
-    const ok = window.confirm('Keluar dari pertandingan? Progress pertandingan ini akan ditinggalkan.');
+    const ok = window.confirm(isOnlineGame() ? 'Keluar sementara? Kamu bisa reconnect dan melanjutkan pertandingan ini dari menu utama.' : 'Keluar dari pertandingan? Progress pertandingan ini akan ditinggalkan.');
     if (!ok) return;
   }
   localTurnToken += 1;
@@ -1293,6 +1327,12 @@ function bindEvents() {
   $('#landscapeButton').addEventListener('click', () => enterLandscapeMode());
   window.addEventListener('resize', syncForceLandscape);
   window.addEventListener('orientationchange', () => setTimeout(syncForceLandscape, 80));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncForceLandscape);
+    window.visualViewport.addEventListener('scroll', syncViewportVars);
+  }
+  $('#resumeRoomButton').addEventListener('click', () => tryReconnectFromStorage(true));
+  $('#clearSessionButton').addEventListener('click', () => { clearOnlineSession(); renderResumeCard(); });
   $('#rollButton').addEventListener('click', () => {
     ensureAudio();
     if (isOnlineGame()) sendOnlineRoll(); else handleLocalRoll();
@@ -1345,8 +1385,10 @@ function bindEvents() {
 }
 
 async function init() {
+  syncViewportVars();
   buildBoard();
   renderDice(6);
+  renderResumeCard();
   bindEvents();
   saveSettings();
   renderSetup();

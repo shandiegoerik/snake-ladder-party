@@ -81,6 +81,20 @@ test('private room syncs authoritative state, rejects stale revision, and reconn
       assert.equal(reconnected.playerId, joined.playerId);
       assert.equal(reconnected.room.players.length, 2);
       assert.equal(reconnected.game.revision, finalGame.revision);
+
+      const left = await emit(guest2, 'room:leave', {});
+      assert.equal(left.ok, true);
+      const guest3 = connect(url);
+      try {
+        await waitFor(guest3, 'connect');
+        const resumed = await emit(guest3, 'room:reconnect', { code: created.code, sessionToken: joined.sessionToken });
+        assert.equal(resumed.ok, true);
+        assert.equal(resumed.playerId, joined.playerId);
+        assert.equal(resumed.room.players.length, 2);
+        assert.equal(resumed.game.revision, finalGame.revision);
+      } finally {
+        guest3.disconnect();
+      }
     } finally {
       guest2.disconnect();
     }

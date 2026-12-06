@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
   <div class="app-shell">
@@ -82,6 +82,16 @@
           </button>
         </div>
         <p class="status-note" id="onlineStatus">Mode lokal dan bot siap dimainkan. Private room aktif saat server online tersedia.</p>
+        <div class="resume-card" id="resumeRoomCard" hidden>
+          <div>
+            <strong id="resumeRoomTitle">Pertandingan belum selesai</strong>
+            <span id="resumeRoomText">Reconnect untuk melanjutkan permainan yang sedang berlangsung.</span>
+          </div>
+          <div class="resume-actions">
+            <button class="small-button resume-button" id="resumeRoomButton" type="button">Lanjutkan</button>
+            <button class="small-button" id="clearSessionButton" type="button">Hapus sesi</button>
+          </div>
+        </div>
       </section>
 
       <section class="view" id="view-setup" aria-labelledby="setupTitle">
@@ -298,8 +308,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="engine.js?v=19"></script>
-  <script src="qrcode.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="engine.js?v=20"></script>
+  <script src="qrcode.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
