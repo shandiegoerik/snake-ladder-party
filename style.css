@@ -1208,3 +1208,44 @@ body.force-landscape .board-wrap { width: min(100%, calc(var(--vvw, 100dvw) - 13
   body.game-active .player-card, body.game-active .turn-card, body.game-active .dice-card { height: 100%; overflow: hidden; }
   body.game-active .board-wrap { width: min(100%, calc(var(--vvh, 100dvh) - 138px)); }
 }
+
+body.force-landscape .app-shell {
+  position: static;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: var(--vvh, 100dvh);
+  padding: 6px 8px;
+  transform: none;
+}
+body.force-landscape .modal-backdrop {
+  left: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  padding: 16px;
+  transform: none;
+}
+body.force-landscape .game-title-sign { width: 100%; }
+body.force-landscape .game-layout {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+}
+body.force-landscape .board-column { order: 1; flex: none; display: grid; place-items: center; height: auto; }
+body.force-landscape .board-wrap { width: min(100%, calc(var(--vvh, 100dvh) - 330px)); }
+body.force-landscape .player-cards { order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; }
+body.force-landscape .side-panel { order: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; }
+body.force-landscape .player-card, body.force-landscape .turn-card, body.force-landscape .dice-card { height: auto; }
+body.force-landscape .benefit-modal {
+  width: min(560px, 100%);
+  max-height: calc(var(--vvh, 100dvh) - 32px);
+  overflow: auto;
+  display: block;
+  text-align: center;
+  padding: 20px;
+}
+body.force-landscape .wheel-wrap { width: min(280px, 78vw); margin: 18px auto; }
